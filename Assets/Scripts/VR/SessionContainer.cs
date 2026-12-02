@@ -22,6 +22,7 @@ namespace Travee.TicTacToe.VR
         /// <summary>Context clinic: TraveeMDM porneste exercitiul si trimite parametrii (JSON).</summary>
         public override void OnInit(string json)
         {
+            Debug.Log("[TRAVEE] OnInit: " + json);
             _inputData = JsonUtility.FromJson<InputData>(json);
             _clinicalUseController.Init(_inputData);
             _mainController = _clinicalUseController;
@@ -30,6 +31,7 @@ namespace Travee.TicTacToe.VR
         /// <summary>Acasa: parametrii vin din prescriptie.</summary>
         public override void OnInitHomeUse(string json)
         {
+            Debug.Log("[TRAVEE] OnInitHomeUse: " + json);
             _inputData = JsonUtility.FromJson<InputData>(json);
             _homeUseController.Init(_inputData);
             _mainController = _homeUseController;
@@ -38,6 +40,7 @@ namespace Travee.TicTacToe.VR
         /// <summary>Terapeutul a schimbat un parametru marcat „runtimeUpdate” in timpul exercitiului.</summary>
         public override void OnUpdate(string json)
         {
+            Debug.Log("[TRAVEE] OnUpdate: " + json);
             _inputData = JsonUtility.FromJson<InputData>(json);
             _clinicalUseController.UpdateGame(_inputData);
         }

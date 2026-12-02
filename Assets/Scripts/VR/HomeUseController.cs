@@ -37,6 +37,11 @@ namespace Travee.TicTacToe.VR
 
         public void StartIteration()
         {
+            if (_inputData == null)
+            {
+                Debug.LogWarning("[TRAVEE] „Continuă” a venit înainte de parametrii exercițiului (OnInitHomeUse); îl ignor.");
+                return;
+            }
             if (_finishExercisePanelsController != null) _finishExercisePanelsController.Hide();
             _matchesPlayed = 0;
             _playing = true;

@@ -27,7 +27,7 @@ pe ramura git **`vr`**; varianta de desktop rămâne neschimbată pe `main` și 
 | 4 | Scena VR: `OVRCameraRig` cu mâini (în locul camerei de desktop), obiectul `SessionContainer` cu cele două controllere, panourile de final din pachet | **făcut** |
 | 5 | Atingerea căsuțelor cu mâna: orice parte a ei (degete, palmă, pumn, încheietură), doar mâna aleasă | **făcut** |
 | 6 | Interfața în VR: textele (nivel, al cui e rândul, rezultat) pe un Canvas în lume, nu pe ecran; meniul jocului dispare (îl înlocuiește platforma) | **făcut** |
-| 7 | Probă în editor cu **TRAVEE > Control Panel (Editor)** (fără cască): Start Game / Stop Game, rezultatul | de făcut |
+| 7 | Probă în editor cu **TRAVEE > Control Panel (Editor)** (fără cască): Start Game / Stop Game, rezultatul | **făcut** |
 | 8 | Build `.apk` și probă pe cască (de tine) | de făcut |
 | 9 | Trimiterea către echipa TRAVEE: numele jocului, `com.travee.exercises.xsi0`, `XSi0Parameters.json`, cheile de date (deocamdată niciuna) | de făcut |
 
@@ -198,3 +198,58 @@ Ecranul monedei e desenat peste tot restul: tabla e transparentă și altfel s-a
 
 **Neverificat încă:** pe cască (unghiul panourilor laterale și cât de bine se citesc textele fără fundal
 peste copaci sau cer).
+
+## Pasul 7 – proba cu platforma (Control Panel, în editor)
+
+În editor, pachetul TRAVEE ține locul platformei: **TRAVEE > Control Panel (Editor)** pornește scena cu
+parametrii aleși și primește, printr-un „canal” al editorului, evenimentele, notițele și rezultatul jocului.
+Am rulat drumul complet al platformei prin aceleași interfețe ale pachetului (pornirea o face componenta
+pachetului care o face și la Play în editor), cu mâna simulată.
+
+### Clinic
+
+| Pas | Ce s-a întâmplat |
+|---|---|
+| Pornire (parametrii impliciți din `XSi0Parameters.json`) | jocul primește parametrii; tabla se mută la 60 cm; evenimentul `onNoGameIsPlaying` (deci în platformă apare „Start Game”) |
+| **Start Game** | evenimentul `onGameIsPlaying` („Stop Game” apare); notița „Start sesiune de joc. Nivel 1, mâna stângă.”; începe meciul |
+| Meci terminat | notița „Meci terminat (nivel 1): pacientul a câștigat. Mutări pacient: …, pe partea afectată: …, timp mediu de reacție: … ms.”; după pauză începe alt meci |
+| Parametri schimbați în timpul jocului (nivel 3, plajă, personajul pe partea sănătoasă) | peisajul devine plajă imediat, personajul trece pe partea cealaltă, următorul meci e la nivelul 3 |
+| **Stop Game** | meciul neterminat se oprește (nu intră în rezultat), apare panoul de final, `onNoGameIsPlaying`, notița cu durata |
+| **Stop Activity** | rezultatul trimis platformei (mai jos) |
+
+Rezultatul (câte un element pentru fiecare meci terminat):
+
+```json
+{"GameSessions":[{"Nivel":1,"PacientCastigat":true,"Remiza":false,"AICastigat":false,"PacientaIncepe":true,
+  "MutariPacient":5,"MutariPeParteaAfectata":2,"TimpMediuReactieMs":200,
+  "StartTime":"…","FinishTime":"…","BodySide":"BODY_SIDE_LEFT"}]}
+```
+
+### Acasă (`IterationCount` = 2)
+
+- se joacă 2 meciuri unul după altul, apoi platforma e anunțată că s-a terminat o iterație și apare panoul de final;
+- „Continuă” pornește o iterație nouă; „Ieși” trimite rezultatul (cu ambele meciuri și numărul de iterații).
+
+### Ce am reparat la probă
+
+- „Continuă” (acasă), primit înainte de parametri, dădea eroare; acum e ignorat cu un avertisment, ca „Start Game”.
+- Notița de start scria mâna ca `BODY_SIDE_LEFT`; acum „mâna stângă” / „mâna dreaptă”.
+- Jocul scrie în consolă parametrii primiți (`[TRAVEE] OnInit: …`, `OnUpdate`, `OnInitHomeUse`), ca să se vadă ce a
+  trimis platforma. Platforma trimite valorile ca text (`"Nivel":"2"`), iar jocul le citește corect.
+
+### De știut
+
+- Când apare panoul de final, consola arată eroarea „There must be at most one PointableCanvasModule in the
+  scene”. Vine din pachetul TRAVEE: panourile de final (luate din exemplul pachetului) au fiecare câte un
+  `PointableCanvasModule`, iar sistemele pe care pachetul le adaugă singur în scenă (`UILockPanel`,
+  `AutoRecenterPatientPanel`) mai aduc unul. Fluxul nu e afectat (panoul apare, „Continuă” / „Ieși” merg), iar
+  eroarea e o verificare care apare doar în editor și în build-urile de dezvoltare. Merită întrebată echipa TRAVEE
+  dacă apare și la „Example Game”.
+
+### Cum încerci tu (în Unity)
+
+1. Deschide `Assets/Scenes/XSi0_VR.unity`.
+2. **TRAVEE > Control Panel (Editor)**: alege contextul (Clinical Use / Home Use) și valorile parametrilor.
+3. Apasă Play. Jocul pornește cu parametrii aleși (vezi `[TRAVEE] OnInit` în consolă).
+4. În fereastra Control Panel: **Start Game**, apoi joacă cu mouse-ul (click pe căsuțe); schimbă nivelul sau
+   peisajul cu sliderele; **Stop Game**; **Stop Activity**. Notițele, evenimentele și rezultatul apar în fereastră.
