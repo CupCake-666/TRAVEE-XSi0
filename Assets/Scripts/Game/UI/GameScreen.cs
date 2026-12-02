@@ -87,6 +87,38 @@ namespace Travee.TicTacToe.UI
             UIFactory.OnClick(menuButton, () => MenuRequested?.Invoke());
         }
 
+        /// <summary>Marimea ecranului de joc in VR (unitati de Canvas): un panou mic, langa tabla.</summary>
+        public static readonly Vector2 PanelSize = new Vector2(740, 240);
+
+        /// <summary>
+        /// Aranjarea pentru VR: ecranul devine un panou mic (<see cref="PanelSize"/>), asezat langa coltul de sus al
+        /// tablei, ca textele din coltul ecranului pe desktop. Fara fundal (ca pe desktop), fara butonul „Meniu” si
+        /// fara indiciul pentru mouse.
+        /// </summary>
+        public void LayoutForPanel()
+        {
+            UIFactory.Hide(menuButton);
+            UIFactory.Hide(transform.Find("HintCard"));
+            UIFactory.Detach((RectTransform)transform, PanelSize);
+
+            var card = transform.Find("InfoCard") as RectTransform;
+            if (card != null)
+            {
+                card.Stretch();
+                var image = card.GetComponent<Image>();
+                if (image != null) image.color = new Color(image.color.r, image.color.g, image.color.b, 0f);
+            }
+
+            float width = PanelSize.x - 20f;
+            foreach (var label in new[] { header, playerInfo, status }) label.alignment = TextAnchor.MiddleCenter;
+            header.fontSize = 48;
+            header.rectTransform.Centered(new Vector2(0, 80), new Vector2(width, 70));
+            playerInfo.fontSize = 40;
+            playerInfo.rectTransform.Centered(new Vector2(0, 10), new Vector2(width, 60));
+            status.fontSize = 50;
+            status.rectTransform.Centered(new Vector2(0, -70), new Vector2(width, 80));
+        }
+
         public void Setup(DifficultyLevel level)
         {
             header.text = Texts.LevelName(level);

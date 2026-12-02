@@ -32,15 +32,28 @@ namespace Travee.TicTacToe.UI
         {
             // Textele de aici sunt doar exemple, ca sa ai ce vedea in editor; jocul le inlocuieste (vezi Play).
             title = UIFactory.Label("Title", transform, "Aruncăm moneda…", 60, Theme.Text, FontStyle.Bold);
-            title.rectTransform.Centered(new Vector2(0, 330), new Vector2(1400, 90));
-
             coin = UIFactory.Panel("Coin", transform, patientFace);
-            coin.rectTransform.Centered(new Vector2(0, 20), new Vector2(340, 340));
-
             coinLabel = UIFactory.Label("Face", coin.transform, "TU", 110, Color.white, FontStyle.Bold);
             coinLabel.rectTransform.Stretch();
-
             resultLabel = UIFactory.Label("Result", transform, "Începi tu – tu ești X", 56, Theme.Text, FontStyle.Bold);
+            LayoutFullScreen();
+        }
+
+        /// <summary>
+        /// Aranjarea „pe tot ecranul” (1920 x 1080): titlul sus, moneda mare la mijloc, rezultatul jos. Folosita pe
+        /// desktop si in VR, unde ecranul monedei e un panou mare in fata pacientului, care dispare dupa aruncare.
+        /// </summary>
+        public void LayoutFullScreen()
+        {
+            var root = (RectTransform)transform;
+            root.anchorMin = Vector2.zero;
+            root.anchorMax = Vector2.one;
+            root.offsetMin = root.offsetMax = Vector2.zero;
+            title.fontSize = 60;
+            title.rectTransform.Centered(new Vector2(0, 330), new Vector2(1400, 90));
+            coin.rectTransform.Centered(new Vector2(0, 20), new Vector2(340, 340));
+            coinLabel.fontSize = 110;
+            resultLabel.fontSize = 56;
             resultLabel.rectTransform.Centered(new Vector2(0, -300), new Vector2(1400, 90));
         }
 

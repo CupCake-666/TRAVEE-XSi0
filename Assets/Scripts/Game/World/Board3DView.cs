@@ -91,6 +91,9 @@ namespace Travee.TicTacToe.World
             return true;
         }
 
+        /// <summary>Mijlocul marginii de sus a tablei, in lume (deasupra ei sta panoul cu textele, in VR).</summary>
+        public Vector3 TopEdgeCenter => transform.TransformPoint(new Vector3(0f, PlateHeight + TileHeight, BoardSize / 2f));
+
         /// <summary>True daca pe casuta nu e inca nicio piesa.</summary>
         public bool IsCellFree(int cell) => cell >= 0 && cell < Board.CellCount && pieces[cell] == null;
 

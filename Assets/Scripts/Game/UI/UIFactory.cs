@@ -165,5 +165,36 @@ namespace Travee.TicTacToe.UI
         }
 
         public static Text LabelOf(Button button) => button.GetComponentInChildren<Text>();
+
+        /// <summary>
+        /// Interfata in VR: Canvas-ul trece din „pe ecran” in „in lume” (World Space); o unitate a lui =
+        /// <paramref name="metersPerUnit"/> metri. Ecranele din el se aseaza apoi fiecare separat in lume (in VR:
+        /// langa tabla, intoarse spre pacient), ca niste panouri.
+        /// </summary>
+        public static void MakeWorldPanel(Canvas canvas, float metersPerUnit)
+        {
+            canvas.renderMode = RenderMode.WorldSpace;
+            var rt = (RectTransform)canvas.transform;
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(1920, 1080);
+            rt.localScale = Vector3.one * metersPerUnit;
+
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            if (scaler != null) scaler.dynamicPixelsPerUnit = 4f;   // textele mai clare de aproape
+        }
+
+        /// <summary>Un ecran intins pe tot Canvas-ul devine un panou de marime fixa, cu centrul in mijloc.</summary>
+        public static void Detach(RectTransform screen, Vector2 size)
+        {
+            screen.anchorMin = screen.anchorMax = screen.pivot = new Vector2(0.5f, 0.5f);
+            screen.anchoredPosition = Vector2.zero;
+            screen.sizeDelta = size;
+        }
+
+        /// <summary>Ascunde un element de interfata (de exemplu un buton care in VR nu are rost).</summary>
+        public static void Hide(Component element)
+        {
+            if (element != null) element.gameObject.SetActive(false);
+        }
     }
 }

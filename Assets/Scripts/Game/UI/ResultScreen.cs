@@ -69,6 +69,34 @@ namespace Travee.TicTacToe.UI
             UIFactory.OnClick(menuButton, () => MenuRequested?.Invoke());
         }
 
+        /// <summary>Marimea ecranului de rezultat in VR (unitati de Canvas): un panou langa tabla.</summary>
+        public static readonly Vector2 PanelSize = new Vector2(800, 380);
+
+        /// <summary>
+        /// Aranjarea pentru VR: ecranul devine un panou (<see cref="PanelSize"/>) langa tabla, ca cardul din dreapta
+        /// pe desktop. Fara fundal si fara butoane (in VR meciurile le porneste platforma, nu pacientul).
+        /// </summary>
+        public void LayoutForPanel()
+        {
+            UIFactory.Hide(againButton);
+            UIFactory.Hide(menuButton);
+            UIFactory.Detach((RectTransform)transform, PanelSize);
+
+            var card = transform.Find("Card") as RectTransform;
+            if (card != null)
+            {
+                card.Stretch();
+                var image = card.GetComponent<Image>();
+                if (image != null) image.color = new Color(image.color.r, image.color.g, image.color.b, 0f);
+            }
+
+            float width = PanelSize.x - 20f;
+            title.fontSize = 60;
+            title.rectTransform.Centered(new Vector2(0, 70), new Vector2(width, 200));
+            message.fontSize = 38;
+            message.rectTransform.Centered(new Vector2(0, -120), new Vector2(width, 120));
+        }
+
         public void Show(string titleText, string messageText, Color titleColor)
         {
             title.text = titleText;

@@ -71,6 +71,7 @@ namespace Travee.TicTacToe.VR.Editor
             EnsureHand(rig, "LeftHandAnchor", 0);
             EnsureHand(rig, "RightHandAnchor", 1);
             EnsureHandTouch();
+            MakeInterfaceWorldPanel();
             var panels = EnsureFinishPanels(scene);
             RemoveExtraEventSystems(panels);
             EnsureSessionContainer(panels);
@@ -145,6 +146,60 @@ namespace Travee.TicTacToe.VR.Editor
             if (Object.FindAnyObjectByType<HandTouchInput>(FindObjectsInactive.Include) != null) return;
             new GameObject("AtingereMana").AddComponent<HandTouchInput>();
         }
+
+        /// <summary>
+        /// Interfata (Canvas-ul „Interfata” cu cele patru ecrane) trece „in lume”: in casca un Canvas „pe ecran” nu
+        /// se vede. Ecranele devin panouri asezate ca pe desktop: textele jocului langa coltul de sus al tablei,
+        /// rezultatul langa tabla (amandoua fara fundal), moneda pe tot campul vizual. Fara butoane si meniu: in VR
+        /// jocul il conduce platforma. Se aplica de fiecare data, ca sa poti reface interfata din cod.
+        /// </summary>
+        static void MakeInterfaceWorldPanel()
+        {
+            var gameScreen = Object.FindAnyObjectByType<UI.GameScreen>(FindObjectsInactive.Include);
+            var canvas = gameScreen != null ? gameScreen.GetComponentInParent<Canvas>(true) : null;
+            if (canvas == null)
+            {
+                Debug.LogWarning("[TRAVEE] Nu găsesc interfața în scenă (Canvas-ul cu GameScreen); panourile VR nu au fost făcute.");
+                return;
+            }
+
+            UI.UIFactory.MakeWorldPanel(canvas, MetersPerUnit);
+            gameScreen.LayoutForPanel();
+            var coin = canvas.GetComponentInChildren<UI.CoinFlipScreen>(true);
+            if (coin != null)
+            {
+                // Aranjarea de desktop, dar fundalul patrat (nu 16:9): in casca se vede si mult in sus si in jos.
+                coin.LayoutFullScreen();
+                UI.UIFactory.Detach((RectTransform)coin.transform, new Vector2(1920f, 1920f));
+            }
+            var result = canvas.GetComponentInChildren<UI.ResultScreen>(true);
+            if (result != null) result.LayoutForPanel();
+
+            if (canvas.GetComponent<VRInfoPanel>() == null) canvas.gameObject.AddComponent<VRInfoPanel>();
+
+            // Pozitiile de pornire, ca in fereastra Scene sa vezi aproximativ cum arata (la rulare le tine
+            // VRInfoPanel, dupa tabla si capul pacientului).
+            var board = Object.FindAnyObjectByType<World.Board3DView>();
+            if (board == null) return;
+            canvas.transform.SetPositionAndRotation(board.transform.position, Quaternion.identity);
+            float boardHalf = Vector3.Distance(board.TopEdgeCenter, board.transform.position) / MetersPerUnit;
+            const float gap = 0.04f / MetersPerUnit;
+            var g = (RectTransform)gameScreen.transform;
+            g.anchoredPosition = new Vector2(boardHalf + gap + g.sizeDelta.x / 2f, boardHalf - g.sizeDelta.y / 2f);
+            if (result != null)
+            {
+                var r = (RectTransform)result.transform;
+                r.anchoredPosition = new Vector2(boardHalf + gap + r.sizeDelta.x / 2f, 0f);
+            }
+            if (coin != null)
+            {
+                coin.transform.localScale = Vector3.one * (2.6f / (1920f * MetersPerUnit));
+                coin.transform.localPosition = new Vector3(0f, 0f, -0.1f / MetersPerUnit);
+            }
+        }
+
+        /// <summary>O unitate a Canvas-ului in lume = 0,5 mm (textele de 50 de unitati au 2,5 cm).</summary>
+        const float MetersPerUnit = 0.0005f;
 
         static void SetInt(Object target, string property, int value)
         {

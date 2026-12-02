@@ -26,7 +26,7 @@ pe ramura git **`vr`**; varianta de desktop rămâne neschimbată pe `main` și 
 | 3 | Configurarea proiectului pentru Quest: **TRAVEE > Setup Project → Apply All** (OpenXR + Meta, Android, IL2CPP/ARM64, API 32–34, urmărirea mâinilor), numele pachetului | **făcut** |
 | 4 | Scena VR: `OVRCameraRig` cu mâini (în locul camerei de desktop), obiectul `SessionContainer` cu cele două controllere, panourile de final din pachet | **făcut** |
 | 5 | Atingerea căsuțelor cu mâna: orice parte a ei (degete, palmă, pumn, încheietură), doar mâna aleasă | **făcut** |
-| 6 | Interfața în VR: textele (nivel, al cui e rândul, rezultat) pe un Canvas în lume, nu pe ecran; meniul jocului dispare (îl înlocuiește platforma) | de făcut |
+| 6 | Interfața în VR: textele (nivel, al cui e rândul, rezultat) pe un Canvas în lume, nu pe ecran; meniul jocului dispare (îl înlocuiește platforma) | **făcut** |
 | 7 | Probă în editor cu **TRAVEE > Control Panel (Editor)** (fără cască): Start Game / Stop Game, rezultatul | de făcut |
 | 8 | Build `.apk` și probă pe cască (de tine) | de făcut |
 | 9 | Trimiterea către echipa TRAVEE: numele jocului, `com.travee.exercises.xsi0`, `XSi0Parameters.json`, cheile de date (deocamdată niciuna) | de făcut |
@@ -168,5 +168,33 @@ Distanțele și timpul se pot regla în Inspector, pe `AtingereMana`, după paci
 **Neverificat încă:** pe cască, cu mâini reale (poziția exactă a articulațiilor, cât de bine e urmărit un pumn).
 Pragurile se reglează după proba pe cască.
 
-**Încă nu merge în VR (pasul 6):** textele jocului (al cui e rândul, rezultatul) sunt pe ecran, nu în lume,
-deci nu se văd în cască.
+## Pasul 6 – interfața în VR
+
+În cască nu există „ecran”, deci interfața (Canvas-ul `Interfata`) trece **în lume**, iar fiecare ecran devine
+un panou așezat ca pe desktop, întors mereu spre capul pacientului:
+
+| Ecran | În VR |
+|---|---|
+| Jocul (nivelul, cine e X și 0, al cui e rândul) | lângă colțul de sus al tablei, **fără fundal**, ca textele din colțul ecranului pe desktop |
+| Rezultatul | lângă tablă, la mijloc, **fără fundal** (ca cardul din dreapta pe desktop) |
+| Aruncarea monedei | ca pe desktop, „pe tot ecranul”: un ecran care umple tot câmpul vizual și stă lipit de privire (se mișcă odată cu capul, deci acoperă tot oriunde s-ar uita pacientul), apoi dispare după aruncare |
+| Meniul | nu apare: meciurile le pornește platforma |
+
+Butoanele („Meniu”, „Joacă din nou”, „Alege alt nivel”) și indiciul pentru mouse sunt ascunse.
+
+Panourile laterale stau implicit în partea opusă personajului (ca să nu-l acopere); cu personajul pe stânga
+(partea afectată = stânga), ele sunt în dreapta, ca pe desktop. Partea, distanțele și lățimea ecranului cu
+moneda se reglează pe `Interfata` > `VRInfoPanel`. Panourile urmează tabla dacă terapeutul îi schimbă înălțimea
+sau distanța. Aranjarea o face același meniu (**TRAVEE > Creează scena VR (Quest)**); la rulare,
+`VRInfoPanel` le ține pozițiile.
+
+Ecranul monedei e desenat peste tot restul: tabla e transparentă și altfel s-ar fi desenat peste el.
+
+### Verificat (în editor, fără cască, cu mâna simulată)
+
+- un meci întreg, cu capturi din „capul” pacientului: moneda acoperă tot câmpul vizual (și cu capul întors
+  într-o parte) și dispare la începutul meciului;
+  textele jocului apar în dreapta-sus, iar rezultatul în dreapta, cu linia câștigătoare vizibilă pe tablă.
+
+**Neverificat încă:** pe cască (unghiul panourilor laterale și cât de bine se citesc textele fără fundal
+peste copaci sau cer).
