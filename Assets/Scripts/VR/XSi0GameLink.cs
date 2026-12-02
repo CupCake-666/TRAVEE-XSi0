@@ -28,6 +28,9 @@ namespace Travee.TicTacToe.VR
             var controller = game.Controller;
             controller.ExternallyDriven = true;            // platforma porneste meciurile, nu meniul
             controller.SetAffectedSide(input.AffectedSide);
+            // Doar mana aleasa de terapeut poate atinge casutele.
+            var touch = Object.FindAnyObjectByType<HandTouchInput>();
+            if (touch != null) touch.Hand = input.AffectedSide;
 
             if (game.Room != null && game.Room.Theme != input.Theme)
                 game.Room.SetTheme(input.Theme);

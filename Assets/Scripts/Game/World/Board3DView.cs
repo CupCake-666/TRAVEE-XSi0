@@ -44,6 +44,7 @@ namespace Travee.TicTacToe.World
         Camera cam;
         Mesh torus;
         int hovered = -1;
+        int externalHover = -1;     // casuta evidentiata de o alta sursa (mana in VR)
         int aiTarget = -1;
         float alpha = 1f, targetAlpha = 1f;
 
@@ -67,6 +68,37 @@ namespace Travee.TicTacToe.World
         /// </summary>
         public Vector3 CellBackPosition(int cell) =>
             tiles[cell].transform.position - transform.up * ((PlateHeight + TileHeight / 2f) * transform.lossyScale.y);
+
+        /// <summary>
+        /// Casuta din dreptul unui punct din lume (de exemplu o articulatie a mainii, in VR) si cat de departe e
+        /// punctul de fata casutelor, in metri: pozitiv = in fata tablei (spre pacient), negativ = a trecut prin ea.
+        /// Spatiile dintre casute sunt impartite intre vecine, ca sa nu existe „zone moarte”. False = punctul nu e
+        /// in dreptul tablei.
+        /// </summary>
+        public bool TryGetCell(Vector3 worldPoint, out int cell, out float distanceInFront)
+        {
+            cell = -1;
+            distanceInFront = 0f;
+            var p = transform.InverseTransformPoint(worldPoint);
+            const float half = BoardSize / 2f;
+            if (Mathf.Abs(p.x) > half || Mathf.Abs(p.z) > half) return false;
+
+            float step = (BoardSize - Gap * 4f) / Board.Size + Gap;   // latura casutei + un spatiu
+            int column = Mathf.Clamp(Mathf.FloorToInt((p.x + half - Gap / 2f) / step), 0, Board.Size - 1);
+            int row = Mathf.Clamp(Mathf.FloorToInt((half - Gap / 2f - p.z) / step), 0, Board.Size - 1);
+            cell = row * Board.Size + column;
+            distanceInFront = (p.y - (PlateHeight + TileHeight)) * transform.lossyScale.y;
+            return true;
+        }
+
+        /// <summary>True daca pe casuta nu e inca nicio piesa.</summary>
+        public bool IsCellFree(int cell) => cell >= 0 && cell < Board.CellCount && pieces[cell] == null;
+
+        /// <summary>
+        /// Evidentiaza (galben, ca hover-ul mouse-ului) casuta de care se apropie mana pacientului. -1 = niciuna.
+        /// Are efect doar cat e randul pacientului si doar pe o casuta libera.
+        /// </summary>
+        public void SetExternalHover(int cell) => externalHover = cell;
 
         /// <param name="seeThroughTemplate">
         /// Material URP Lit transparent (creat de meniul TRAVEE). Fara el, tabla ramane opaca.
@@ -183,6 +215,7 @@ namespace Travee.TicTacToe.World
             UpdateTarget();
 
             int cell = InputEnabled ? CellUnderPointer() : -1;
+            if (cell < 0 && InputEnabled && IsCellFree(externalHover)) cell = externalHover;
             SetHovered(cell);
 
             if (cell >= 0 && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)

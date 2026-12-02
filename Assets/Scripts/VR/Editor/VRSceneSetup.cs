@@ -70,6 +70,7 @@ namespace Travee.TicTacToe.VR.Editor
             var rig = EnsureCameraRig();
             EnsureHand(rig, "LeftHandAnchor", 0);
             EnsureHand(rig, "RightHandAnchor", 1);
+            EnsureHandTouch();
             var panels = EnsureFinishPanels(scene);
             RemoveExtraEventSystems(panels);
             EnsureSessionContainer(panels);
@@ -136,6 +137,13 @@ namespace Travee.TicTacToe.VR.Editor
             SetInt(go.GetComponent<OVRHand>(), "HandType", side);
             SetInt(go.GetComponent<OVRSkeleton>(), "_skeletonType", side);
             SetInt(go.GetComponent<OVRMesh>(), "_meshType", side);
+        }
+
+        /// <summary>Obiectul „AtingereMana”: alegerea casutelor cu mana (setarile sensibilitatii sunt in Inspector).</summary>
+        static void EnsureHandTouch()
+        {
+            if (Object.FindAnyObjectByType<HandTouchInput>(FindObjectsInactive.Include) != null) return;
+            new GameObject("AtingereMana").AddComponent<HandTouchInput>();
         }
 
         static void SetInt(Object target, string property, int value)

@@ -25,7 +25,7 @@ pe ramura git **`vr`**; varianta de desktop rămâne neschimbată pe `main` și 
 | 2 | Legătura cu platforma: `SessionContainer`, controllere clinic / acasă, rezultate, JSON | **făcut** (compilează) |
 | 3 | Configurarea proiectului pentru Quest: **TRAVEE > Setup Project → Apply All** (OpenXR + Meta, Android, IL2CPP/ARM64, API 32–34, urmărirea mâinilor), numele pachetului | **făcut** |
 | 4 | Scena VR: `OVRCameraRig` cu mâini (în locul camerei de desktop), obiectul `SessionContainer` cu cele două controllere, panourile de final din pachet | **făcut** |
-| 5 | Atingerea căsuțelor cu degetul (o sursă nouă `ICellInputSource`, din vârful arătătorului, doar mâna aleasă) | de făcut |
+| 5 | Atingerea căsuțelor cu mâna: orice parte a ei (degete, palmă, pumn, încheietură), doar mâna aleasă | **făcut** |
 | 6 | Interfața în VR: textele (nivel, al cui e rândul, rezultat) pe un Canvas în lume, nu pe ecran; meniul jocului dispare (îl înlocuiește platforma) | de făcut |
 | 7 | Probă în editor cu **TRAVEE > Control Panel (Editor)** (fără cască): Start Game / Stop Game, rezultatul | de făcut |
 | 8 | Build `.apk` și probă pe cască (de tine) | de făcut |
@@ -137,5 +137,36 @@ din nou `XSi0_3D` (pe `main` nu s-a schimbat nimic).
 - imaginea arată corect și cu ținta Android: obiectele negre și solul albastru de mai devreme veneau de la camera
   care stătea la nivelul podelei, nu de la setările pentru Android.
 
-**Încă nu merge în VR (pașii următori):** căsuțele nu se pot atinge cu degetul (pasul 5), iar textele jocului
-(al cui e rândul, rezultatul) sunt pe ecran, nu în lume, deci nu se văd în cască (pasul 6).
+## Pasul 5 – atingerea căsuțelor cu mâna
+
+Căsuța se alege atingând-o cu **orice parte a mâinii**: vârful unui deget, palma, pumnul sau încheietura.
+Pacienții care își mișcă brațul și mâna, dar nu și degetele, pot juca la fel. Componenta e
+`HandTouchInput`, pe obiectul `AtingereMana` din scena VR (adăugat de același meniu).
+
+Cum funcționează:
+- se folosesc toate articulațiile mâinii urmărite de cască (cele 26 de puncte ale scheletului Meta);
+- contează doar mâna aleasă de terapeut (parametrul „Mână”); cealaltă e ignorată;
+- când mâna se apropie de tablă (sub 12 cm), căsuța din dreptul ei se colorează galben, ca la mouse;
+- căsuța e aleasă când mâna o atinge (sub 2,5 cm de fața ei, sau a trecut prin tablă, cel mult 15 cm) și
+  stă pe ea 0,2 secunde;
+- pentru următoarea alegere mâna trebuie să se ridice întâi de pe tablă, ca să nu se aleagă căsuțe „din mers”;
+- dacă mâna atinge două căsuțe deodată (palma între ele), câștigă cea în care a intrat mai adânc;
+- o căsuță ocupată nu se poate alege.
+
+Distanțele și timpul se pot regla în Inspector, pe `AtingereMana`, după pacienți. Mouse-ul merge în continuare
+în editor, ca să poți juca și fără cască.
+
+### Verificat (în editor, fără cască, cu mâna simulată)
+
+- fiecare căsuță e găsită corect din poziția mâinii;
+- mâna doar apropiată (8 cm) nu alege nimic;
+- un pumn (puncte împrăștiate ±4 cm) pe căsuța din mijloc o alege, iar piesa apare;
+- fără ridicarea mâinii, la rândul următor nu se alege nimic; după ridicare, un singur deget alege căsuța;
+- cu palma între două căsuțe, câștigă cea atinsă mai adânc;
+- parametrul „Mână” = dreapta trece atingerea pe mâna dreaptă.
+
+**Neverificat încă:** pe cască, cu mâini reale (poziția exactă a articulațiilor, cât de bine e urmărit un pumn).
+Pragurile se reglează după proba pe cască.
+
+**Încă nu merge în VR (pasul 6):** textele jocului (al cui e rândul, rezultatul) sunt pe ecran, nu în lume,
+deci nu se văd în cască.
