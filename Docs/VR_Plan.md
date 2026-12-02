@@ -23,7 +23,7 @@ pe ramura git **`vr`**; varianta de desktop rămâne neschimbată pe `main` și 
 |---|---|---|
 | 1 | Ramura `vr`, registrul TRAVEE și pachetul `com.travee.activity` 0.0.2 instalate | **făcut** |
 | 2 | Legătura cu platforma: `SessionContainer`, controllere clinic / acasă, rezultate, JSON | **făcut** (compilează) |
-| 3 | Configurarea proiectului pentru Quest: **TRAVEE > Setup Project → Apply All** (OpenXR + Meta, Android, IL2CPP/ARM64, API 32–34, urmărirea mâinilor), numele pachetului | de făcut |
+| 3 | Configurarea proiectului pentru Quest: **TRAVEE > Setup Project → Apply All** (OpenXR + Meta, Android, IL2CPP/ARM64, API 32–34, urmărirea mâinilor), numele pachetului | **făcut** |
 | 4 | Scena VR: `OVRCameraRig` cu mâini (în locul camerei de desktop), obiectul `SessionContainer` cu cele două controllere, panourile de final din pachet | de făcut |
 | 5 | Atingerea căsuțelor cu degetul (o sursă nouă `ICellInputSource`, din vârful arătătorului, doar mâna aleasă) | de făcut |
 | 6 | Interfața în VR: textele (nivel, al cui e rândul, rezultat) pe un Canvas în lume, nu pe ecran; meniul jocului dispare (îl înlocuiește platforma) | de făcut |
@@ -80,3 +80,34 @@ Momentele de început și sfârșit și mâna (din pachet), plus: `Nivel`, `Paci
 - testele AI (8) trec.
 
 **Neverificat încă:** legătura cu platforma rulează abia după pasul 4 (scena VR cu `SessionContainer`).
+
+## Pasul 3 – ce s-a făcut
+
+Toate punctele din **TRAVEE > Setup Project** sunt bifate (aplicate cu „Apply All”), plus numele:
+
+| Setare | Valoare |
+|---|---|
+| Ținta activă a editorului | Android |
+| Numele afișat pe cască | `X și 0` |
+| Numele pachetului (Android) | `com.travee.exercises.xsi0` |
+| Versiunea | `0.1.0` |
+| Android API | minim 32, țintă 34 |
+| Compilare | IL2CPP, ARM64 |
+| XR | OpenXR, cu funcțiile Meta (Quest), pentru Android (și pentru Windows, ca proba din editor) |
+| Urmărirea mâinilor | activată (`OculusProjectConfig`, manifestul Android din `Assets/Plugins/Android`) |
+
+Varianta de desktop merge în continuare (meniul, meciul, testele AI: 8/8).
+
+**De știut – Unity se închidea brusc la pornire.** Când ținta e Android, Unity pornește `adb.exe`, care
+rămâne deschis după ce închizi editorul și ține blocat un fișier al bibliotecii Meta
+(`%TEMP%\cache\TRiMSchema.json`). La următoarea pornire, biblioteca Meta (OVRPlugin) nu-l poate șterge și
+editorul se închide, imediat după linia `Telemetry_Init: calling startSession` din `Editor.log`.
+`Assets/Scripts/Editor/AdbCleanupOnQuit.cs` oprește acum `adb` la închiderea editorului (și o dată la
+pornire). Dacă totuși se întâmplă, rulează înainte de a deschide Unity:
+
+```
+<folderul Unity>\Editor\Data\PlaybackEngines\AndroidPlayer\SDK\platform-tools\adb.exe kill-server
+```
+
+**Rămas pentru pasul 4:** cu ținta Android, scena de desktop se vede greșit în editor (obiecte negre).
+Scena VR se face oricum separat, cu setările pentru Quest, deci se verifică acolo.
