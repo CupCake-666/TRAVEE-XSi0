@@ -1,0 +1,25 @@
+{
+    "name": "Travee.TicTacToe.VR",
+    "rootNamespace": "Travee.TicTacToe.VR",
+    "references": [
+        "Travee.TicTacToe",
+        "Travee.TicTacToe.Core",
+        "Unity.TextMeshPro",
+        "Oculus.VR"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "Travee.Activity.dll",
+        "Travee.Session.dll",
+        "Travee.Systems.dll",
+        "Travee.Translation.dll",
+        "Newtonsoft.Json.dll"
+    ],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

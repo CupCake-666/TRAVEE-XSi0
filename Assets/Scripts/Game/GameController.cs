@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using Travee.TicTacToe.Audio;
@@ -13,6 +14,19 @@ namespace Travee.TicTacToe
     /// Nu stie nimic despre mouse, VR, 2D sau 3D: primeste selectiile prin <see cref="ICellInputSource"/>,
     /// afiseaza tabla prin <see cref="IBoardView"/> si „joaca” personajul AI prin <see cref="IOpponentPresenter"/>.
     /// </summary>
+    /// <summary>Rezumatul unui meci terminat (pentru VR: rezultatul trimis platformei TRAVEE).</summary>
+    public struct MatchReport
+    {
+        public DifficultyLevel Level;
+        public MatchOutcome Outcome;
+        public AffectedSide AffectedSide;
+        public bool PatientStarted;
+        public int PatientMoves;
+        public int PatientMovesOnAffectedSide;
+        public int AverageReactionMs;
+        public DateTime StartUtc, EndUtc;
+    }
+
     public sealed class GameController : MonoBehaviour
     {
         readonly List<ICellInputSource> inputSources = new List<ICellInputSource>();
@@ -34,6 +48,22 @@ namespace Travee.TicTacToe
         DifficultyLevel currentLevel;
         bool awaitingPatient;
         int selectedCell = -1;
+
+        // Masuratori pentru raportul meciului curent (vezi MatchReport).
+        DateTime matchStartUtc;
+        int patientMoves, patientMovesOnAffectedSide;
+        double reactionSumMs;
+
+        /// <summary>
+        /// Meciurile sunt pornite din afara jocului (in VR: de platforma TRAVEE, prin terapeut), nu din meniu.
+        /// Atunci meniul nu se mai afiseaza; in locul lui jocul asteapta comanda urmatoare.
+        /// </summary>
+        public bool ExternallyDriven { get; set; }
+
+        /// <summary>Se ridica la finalul fiecarui meci jucat pana la capat (nu si la unul abandonat).</summary>
+        public event Action<MatchReport> MatchEnded;
+
+        public AffectedSide AffectedSide => affectedSide;
 
         public void Init(DifficultySettings settings, AffectedSide affectedSide, float aiMoveDelay, bool logData,
             int randomSeed, MenuScreen menu, CoinFlipScreen coinFlip, GameScreen game, ResultScreen result,
@@ -77,11 +107,32 @@ namespace Travee.TicTacToe
             source.InputEnabled = false;
         }
 
+        // ------------------------------------------------------------------ comenzi din afara (VR)
+
+        /// <summary>Porneste un meci nou la nivelul dat (opreste meciul in curs, daca exista).</summary>
+        public void StartMatch(DifficultyLevel level) => StartGame(level);
+
+        /// <summary>Opreste meciul in curs, fara rezultat, si revine la starea de asteptare.</summary>
+        public void StopMatch() => ShowMenu();
+
+        /// <summary>Schimba mana afectata (si locul personajului, daca acesta urmeaza partea afectata).</summary>
+        public void SetAffectedSide(AffectedSide side)
+        {
+            if (side == affectedSide) return;
+            affectedSide = side;
+            menu.SetAffectedSide(affectedSide);
+            opponent.OnAffectedSideChanged(affectedSide);
+        }
+
+        public bool IsMatchRunning => match != null;
+
+        // ------------------------------------------------------------------ flux
+
         void ShowMenu()
         {
             AbortCurrentMatch();
             menu.SetAffectedSide(affectedSide);
-            menu.gameObject.SetActive(true);
+            menu.gameObject.SetActive(!ExternallyDriven);
             coinFlip.gameObject.SetActive(false);
             game.gameObject.SetActive(false);
             result.gameObject.SetActive(false);
@@ -120,6 +171,9 @@ namespace Travee.TicTacToe
             var ai = AIFactory.Create(level, settings, affectedSide, rng);
             ai.OnNewGame();
             logger?.BeginGame(match, affectedSide);
+            matchStartUtc = DateTime.UtcNow;
+            patientMoves = patientMovesOnAffectedSide = 0;
+            reactionSumMs = 0;
             game.SetPlayers(match.PatientMark);
             opponent.OnMatchStart();
 
@@ -154,8 +208,21 @@ namespace Travee.TicTacToe
             opponent.OnMatchEnd(match.Outcome, IsGentle(level));
             yield return new WaitForSeconds(1.2f);
 
+            var report = new MatchReport
+            {
+                Level = level,
+                Outcome = match.Outcome,
+                AffectedSide = affectedSide,
+                PatientStarted = match.PatientStarts,
+                PatientMoves = patientMoves,
+                PatientMovesOnAffectedSide = patientMovesOnAffectedSide,
+                AverageReactionMs = patientMoves > 0 ? (int)Math.Round(reactionSumMs / patientMoves) : 0,
+                StartUtc = matchStartUtc,
+                EndUtc = DateTime.UtcNow,
+            };
             ShowResult(match.Outcome, level);
             match = null;
+            MatchEnded?.Invoke(report);
         }
 
         void Apply(int cell, double? reactionMs)
@@ -163,6 +230,14 @@ namespace Travee.TicTacToe
             match.Play(cell);
             var move = match.Moves[match.Moves.Count - 1];
             board.SetMark(cell, move.Mark);
+            if (reactionMs.HasValue)
+            {
+                patientMoves++;
+                reactionSumMs += reactionMs.Value;
+                int column = Board.Column(cell);
+                if ((affectedSide == AffectedSide.Left && column == 0) || (affectedSide == AffectedSide.Right && column == 2))
+                    patientMovesOnAffectedSide++;
+            }
             // reactionMs exista doar pentru mutarile pacientului: asa stim al cui sunet sa redam.
             Sfx.Play(reactionMs.HasValue ? Sound.PlacePatient : Sound.PlaceAI);
             logger?.LogMove(move, reactionMs);

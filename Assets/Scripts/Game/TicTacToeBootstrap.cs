@@ -71,7 +71,13 @@ namespace Travee.TicTacToe
         [SerializeField, Tooltip("0 = aleator. O valoare fixă face meciurile reproductibile.")]
         int randomSeed;
 
-        const string ThemeKey = "travee.xsi0.theme";    // cheia sub care tinem minte peisajul ales
+        const string ThemeKey = "travee.xsi0.theme";
+
+        // Acces pentru alte straturi (ex. integrarea cu platforma TRAVEE, in VR). Valabile dupa Awake.
+        public GameController Controller { get; private set; }
+        public Room3D Room { get; private set; }
+        public Board3DView Board { get; private set; }
+        public OpponentCharacter Opponent { get; private set; }    // cheia sub care tinem minte peisajul ales
 
         void Awake()
         {
@@ -115,6 +121,7 @@ namespace Travee.TicTacToe
             }
 
             var controller = gameObject.AddComponent<GameController>();
+            Controller = controller;
             if (is3D)
             {
                 WorldFactory.Template = worldMaterial;
@@ -128,6 +135,7 @@ namespace Travee.TicTacToe
                 var boardPosition = board != null ? board.transform.position : new Vector3(0f, boardHeight, boardDistance);
 
                 var room = Room3D.Build(transform, assets, theme, boardPosition, cameraFromScene);
+                Room = room;
                 if (!cameraFromScene) room.Camera.gameObject.AddComponent<DesktopHeadLook>(); // in VR: capul pacientului
 
                 if (board != null)
@@ -145,6 +153,8 @@ namespace Travee.TicTacToe
                 if (opponent == null) opponent = CreateOpponent(room, board);
                 else if (!opponent.Attach(opponentAnimator, room, board)) opponent = null;
 
+                Board = board;
+                Opponent = opponent;
                 controller.Init(difficulty, affectedSide, aiMoveDelay, logData, randomSeed,
                     menu, coinFlip, game, result, board, opponent);
                 controller.AddInputSource(board);

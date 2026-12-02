@@ -54,6 +54,16 @@ namespace Travee.TicTacToe.World
         /// <summary>Centrul tablei. Vine din pozitia obiectului „Tabla” din scena sau, daca lipseste, din Inspector.</summary>
         public Vector3 BoardPosition { get; private set; } = new Vector3(0f, DefaultBoardHeight, DefaultBoardDistance);
 
+        /// <summary>
+        /// Muta tabla (ex. terapeutul i-a schimbat inaltimea sau distanta din platforma TRAVEE). Locurile
+        /// personajului puse in scena raman unde sunt; cele implicite se calculeaza din noua pozitie.
+        /// </summary>
+        public void MoveBoard(Board3DView board, Vector3 position)
+        {
+            BoardPosition = position;
+            board.transform.position = position;
+        }
+
         /// <summary>Rotatia implicita a tablei: vertical, cu fata spre pacient (tabla e construita culcata).</summary>
         public static Quaternion DefaultBoardRotation => Quaternion.Euler(-90f, 0f, 0f);
 

@@ -144,7 +144,6 @@ namespace Travee.TicTacToe.Characters
 
         void Setup(Animator anim, RuntimeAnimatorController controller, Room3D stage, Board3DView boardView)
         {
-            float targetHeight = height;
             animator = anim;
             animator.runtimeAnimatorController = controller;
             animator.applyRootMotion = false;   // animatiile sunt In Place; deplasarea o facem din cod
@@ -155,15 +154,44 @@ namespace Travee.TicTacToe.Characters
             board = boardView;
             patientHead = room.Camera.transform;
 
-            // Masuratorile se fac cu personajul drept, in origine (in scena poate fi rotit oricum).
+            FitToBoard();
+            home = room.OpponentHome(AffectedSide.Left);
+            transform.SetPositionAndRotation(home, FacePatientFrom(home));
+        }
+
+        /// <summary>
+        /// Masoara personajul si il potriveste la tabla: inaltimea de baza, bratul, marirea pana ajunge la randul
+        /// de sus. Masuratorile se fac cu personajul drept (in scena poate fi rotit oricum).
+        /// </summary>
+        void FitToBoard()
+        {
+            float targetHeight = height;
             transform.SetPositionAndRotation(new Vector3(transform.position.x, 0f, transform.position.z), Quaternion.identity);
             if (targetHeight > 0f) NormalizeHeight(targetHeight);
             else targetHeight = MeasuredHeight();
             MeasureArm(targetHeight);
             if (growToReachBoard) GrowToReach(targetHeight);
             RequestStepIfNeeded();
-            home = room.OpponentHome(AffectedSide.Left);
+        }
+
+        /// <summary>
+        /// Tabla a fost mutata (ex. terapeutul a schimbat inaltimea ei din platforma TRAVEE): personajul se
+        /// masoara din nou, se potriveste la noua inaltime si revine la locul lui.
+        /// </summary>
+        public void AdaptToBoard()
+        {
+            Run(null);
+            board.SetAITarget(-1);
+            FitToBoard();
             transform.SetPositionAndRotation(home, FacePatientFrom(home));
+            Play(A.Idle, 0f);
+        }
+
+        /// <summary>Schimba partea pe care asteapta (ex. din platforma TRAVEE) si merge acolo.</summary>
+        public void SetPlacement(OpponentPlacement newPlacement, AffectedSide affectedSide)
+        {
+            placement = newPlacement;
+            OnAffectedSideChanged(affectedSide);
         }
 
         /// <summary>Modelele Mixamo au inaltimi diferite: il scalam la o inaltime potrivita.</summary>
