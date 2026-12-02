@@ -1,0 +1,26 @@
+{
+    "name": "Travee.TicTacToe.VR.Editor",
+    "rootNamespace": "Travee.TicTacToe.VR.Editor",
+    "references": [
+        "Travee.TicTacToe",
+        "Travee.TicTacToe.VR",
+        "Oculus.VR",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "Travee.Activity.dll",
+        "Travee.Session.dll",
+        "Travee.Systems.dll",
+        "Travee.Translation.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

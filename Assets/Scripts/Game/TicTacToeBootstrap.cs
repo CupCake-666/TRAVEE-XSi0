@@ -46,6 +46,11 @@ namespace Travee.TicTacToe
             "se potrivește după lungimea brațului pacientului (orientativ 0,5–0,65).")]
         float boardDistance = Room3D.DefaultBoardDistance;
 
+        [Header("VR")]
+        [SerializeField, Tooltip("Bifat în scena VR: camera e capul pacientului, urmărit de cască (jocul nu o mută), iar " +
+            "meniul jocului nu apare — meciurile le pornește platforma TRAVEE. Doar pentru 3D.")]
+        bool vrMode;
+
         [Header("Fereastra")]
         [SerializeField, Tooltip("Bifat: aplicația pornește mereu pe tot ecranul, la rezoluția monitorului. " +
             "Debifat: Unity folosește dimensiunea ferestrei de la ultima rulare (salvată pe calculator).")]
@@ -131,12 +136,14 @@ namespace Travee.TicTacToe
                 // Tot ce exista deja in scena (pus din editor) e folosit ca atare; ce lipseste se creeaza din cod.
                 var board = FindAnyObjectByType<Board3DView>();            // obiectul „Tabla”
                 var sceneCamera = Camera.main;
-                bool cameraFromScene = sceneCamera != null && sceneCamera.GetComponent<DesktopHeadLook>() != null;
+                // In VR camera e capul pacientului (din casca): nu o mutam si nu ii punem DesktopHeadLook.
+                bool cameraFromScene = sceneCamera != null &&
+                    (vrMode || sceneCamera.GetComponent<DesktopHeadLook>() != null);
                 var boardPosition = board != null ? board.transform.position : new Vector3(0f, boardHeight, boardDistance);
 
                 var room = Room3D.Build(transform, assets, theme, boardPosition, cameraFromScene);
                 Room = room;
-                if (!cameraFromScene) room.Camera.gameObject.AddComponent<DesktopHeadLook>(); // in VR: capul pacientului
+                if (!cameraFromScene) room.Camera.gameObject.AddComponent<DesktopHeadLook>();
 
                 if (board != null)
                 {
@@ -155,6 +162,8 @@ namespace Travee.TicTacToe
 
                 Board = board;
                 Opponent = opponent;
+                // Inainte de Init: Init arata meniul, iar in VR meniul nu trebuie sa apara deloc.
+                controller.ExternallyDriven = vrMode;
                 controller.Init(difficulty, affectedSide, aiMoveDelay, logData, randomSeed,
                     menu, coinFlip, game, result, board, opponent);
                 controller.AddInputSource(board);

@@ -24,7 +24,7 @@ pe ramura git **`vr`**; varianta de desktop rămâne neschimbată pe `main` și 
 | 1 | Ramura `vr`, registrul TRAVEE și pachetul `com.travee.activity` 0.0.2 instalate | **făcut** |
 | 2 | Legătura cu platforma: `SessionContainer`, controllere clinic / acasă, rezultate, JSON | **făcut** (compilează) |
 | 3 | Configurarea proiectului pentru Quest: **TRAVEE > Setup Project → Apply All** (OpenXR + Meta, Android, IL2CPP/ARM64, API 32–34, urmărirea mâinilor), numele pachetului | **făcut** |
-| 4 | Scena VR: `OVRCameraRig` cu mâini (în locul camerei de desktop), obiectul `SessionContainer` cu cele două controllere, panourile de final din pachet | de făcut |
+| 4 | Scena VR: `OVRCameraRig` cu mâini (în locul camerei de desktop), obiectul `SessionContainer` cu cele două controllere, panourile de final din pachet | **făcut** |
 | 5 | Atingerea căsuțelor cu degetul (o sursă nouă `ICellInputSource`, din vârful arătătorului, doar mâna aleasă) | de făcut |
 | 6 | Interfața în VR: textele (nivel, al cui e rândul, rezultat) pe un Canvas în lume, nu pe ecran; meniul jocului dispare (îl înlocuiește platforma) | de făcut |
 | 7 | Probă în editor cu **TRAVEE > Control Panel (Editor)** (fără cască): Start Game / Stop Game, rezultatul | de făcut |
@@ -109,5 +109,33 @@ pornire). Dacă totuși se întâmplă, rulează înainte de a deschide Unity:
 <folderul Unity>\Editor\Data\PlaybackEngines\AndroidPlayer\SDK\platform-tools\adb.exe kill-server
 ```
 
-**Rămas pentru pasul 4:** cu ținta Android, scena de desktop se vede greșit în editor (obiecte negre).
-Scena VR se face oricum separat, cu setările pentru Quest, deci se verifică acolo.
+## Pasul 4 – ce s-a făcut
+
+Scena VR, `Assets/Scenes/XSi0_VR.unity`, se creează (sau se completează, dacă există) din meniul
+**TRAVEE > Creează scena VR (Quest)**. Pornește de la o copie a scenei 3D de desktop, deci peisajul, tabla,
+personajul și interfața rămân cum le-ai aranjat, apoi adaugă:
+
+| Obiect | Rol |
+|---|---|
+| `OVRCameraRig` | capul și mâinile pacientului, urmărite de cască (originea = podeaua sub pacient, pacientul privește spre tablă) |
+| `ManaStanga` / `ManaDreapta` | mâinile urmărite (model + schelet), sub ancorele mâinilor; din ele se va lua vârful arătătorului la pasul 5 |
+| `EditorHeadHeight` (pe `OVRCameraRig`) | fără cască (Play în editor) ridică capul la 1,2 m; pe cască nu face nimic |
+| `SessionContainer` | componenta cerută de platformă, cu `ClinicalUseController` și `HomeUseController` legate |
+| `FinishExercisePanelsContainer` | panourile de final (clinică / acasă), copiate din exemplul pachetului |
+
+Camera de desktop și `EventSystem`-ul pentru mouse sunt scoase. Pe obiectul `XSi0` e bifat **Mod VR**:
+jocul nu mută camera și nu arată meniul, iar meciurile le pornește platforma. Scena VR e prima (și singura
+bifată) în Build Settings, deci ea intră în `.apk`. Pentru un build de desktop de pe ramura `vr` trebuie bifată
+din nou `XSi0_3D` (pe `main` nu s-a schimbat nimic).
+
+### Verificat (Play în editor, fără cască, ținta Android)
+
+- scena pornește fără erori, capul e la 1,2 m, meniul jocului nu apare;
+- `SessionContainer` primește parametrii (cei impliciți din `XSi0Parameters.json`), iar tabla se mută la
+  60 cm în fața pacientului;
+- la „Start Game” începe un meci (aruncarea monedei, apoi rândul jucătorilor);
+- imaginea arată corect și cu ținta Android: obiectele negre și solul albastru de mai devreme veneau de la camera
+  care stătea la nivelul podelei, nu de la setările pentru Android.
+
+**Încă nu merge în VR (pașii următori):** căsuțele nu se pot atinge cu degetul (pasul 5), iar textele jocului
+(al cui e rândul, rezultatul) sunt pe ecran, nu în lume, deci nu se văd în cască (pasul 6).

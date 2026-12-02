@@ -44,6 +44,11 @@ namespace Travee.TicTacToe.VR
 
         public void StartGame()
         {
+            if (_inputData == null)
+            {
+                Debug.LogWarning("[TRAVEE] „Start Game” a venit înainte de parametrii exercițiului (OnInit); îl ignor.");
+                return;
+            }
             if (_finishExercisePanelsController != null) _finishExercisePanelsController.Hide();
             _playing = true;
             _timerController.StartTimer();
