@@ -217,8 +217,9 @@ namespace Travee.TicTacToe.World
             UpdateFade();
             UpdateTarget();
 
-            int cell = InputEnabled ? CellUnderPointer() : -1;
-            if (cell < 0 && InputEnabled && IsCellFree(externalHover)) cell = externalHover;
+            // Mana (in VR) are prioritate fata de mouse: in editor mouse-ul poate sta oriunde peste joc.
+            int cell = -1;
+            if (InputEnabled) cell = IsCellFree(externalHover) ? externalHover : CellUnderPointer();
             SetHovered(cell);
 
             if (cell >= 0 && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
@@ -256,6 +257,8 @@ namespace Travee.TicTacToe.World
         int CellUnderPointer()
         {
             if (cam == null || Mouse.current == null) return -1;
+            // Cu o casca pornita (si in Meta XR Simulator, unde mouse-ul misca privirea) se joaca doar cu mana.
+            if (UnityEngine.XR.XRSettings.isDeviceActive) return -1;
             // Daca mouse-ul e peste un element de UI (butonul "Meniu" etc.), nu selectam prin el.
             if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return -1;
 

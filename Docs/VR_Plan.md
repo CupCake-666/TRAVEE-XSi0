@@ -300,3 +300,29 @@ Merge **doar în build-urile de dezvoltare** (Development Build). În build-ul p
 - moneda: acoperă tot câmpul vizual?
 - personajul: mișcarea mâinii lui spre tablă, de aproape;
 - fluiditatea (fără sacadări) în toate cele trei peisaje.
+
+### Proba în Meta XR Simulator (fără cască)
+
+Meta XR Simulator (instalat în `E:\MetaXRSimulator`) imită o cască Quest 3 pe calculator: Unity rulează jocul
+prin el ca pe o cască reală (OpenXR), cu capul și mâinile simulate.
+
+Verificat automat (scena VR, Play în editor prin simulator):
+- sesiunea VR pornește („SystemHeadset Meta_Link_Quest_3”), imaginea e stereo, capul e urmărit;
+- mâinile urmărite (OpenXR Hand) apar și au încredere mare;
+- **atingerea cu mâna reală a simulatorului**: mâna stângă adusă pe o căsuță o evidențiază și o alege, iar jocul pune
+  piesa – tot lanțul de la urmărirea mâinii la mutare.
+
+Reparat la această probă:
+- **înălțimea capului**: `EditorHeadHeight` ridica capul cu 1,2 m dacă în primul cadru casca nu era încă activă
+  (pe o cască reală, capul ar fi ajuns la ~2,4 m). Acum ridică doar cât timp nu rulează nicio cască și revine la 0
+  imediat ce casca pornește;
+- **tabla**: cât timp rulează o cască, mouse-ul nu mai evidențiază și nu mai alege căsuțe (în simulator mouse-ul
+  mișcă privirea), iar mâna are prioritate la evidențiere.
+
+Cum o încerci tu:
+1. Rulează o dată, ca administrator, `E:\MetaXRSimulator\activate_simulator.ps1` (face simulatorul runtime-ul
+   OpenXR al calculatorului; `deactivate_simulator.ps1` îl scoate).
+2. În Unity, deschide `XSi0_VR`, apasă Play (Control Panel-ul pornește sesiunea; apasă **Start Game**).
+3. Se deschide fereastra simulatorului: din panoul lui de intrare alegi mâinile în loc de controlere
+   (tastele `[` / `]` schimbă tipul de intrare), apoi le miști cu tastatura și mouse-ul (W/A/S/D/R/F, săgeți).
+4. Capul simulatorului e la 1,70 m (în picioare); pacientul stă pe scaun, deci tabla pare mai jos decât pe cască.
