@@ -8,6 +8,7 @@
 /[Uu]ser[Ss]ettings/
 /[Mm]emoryCaptures/
 /[Rr]ecordings/
+/.utmp/
 
 # Fișiere de IDE generate (Visual Studio / Rider / VS Code)
 .vs/

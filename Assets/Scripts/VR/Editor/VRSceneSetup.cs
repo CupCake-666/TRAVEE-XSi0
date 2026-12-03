@@ -288,6 +288,7 @@ namespace Travee.TicTacToe.VR.Editor
             if (clinical == null) clinical = go.AddComponent<ClinicalUseController>();
             var home = go.GetComponent<HomeUseController>();
             if (home == null) home = go.AddComponent<HomeUseController>();
+            if (go.GetComponent<StandaloneTestMode>() == null) go.AddComponent<StandaloneTestMode>();
 
             var so = new SerializedObject(container);
             so.FindProperty("_clinicalUseController").objectReferenceValue = clinical;

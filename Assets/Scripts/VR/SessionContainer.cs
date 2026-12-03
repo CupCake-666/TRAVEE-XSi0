@@ -19,6 +19,9 @@ namespace Travee.TicTacToe.VR
 
         protected GameManagerBase _mainController;
 
+        /// <summary>True dupa ce platforma (sau modul de proba) a trimis parametrii exercitiului.</summary>
+        public bool IsInitialized => _mainController != null;
+
         /// <summary>Context clinic: TraveeMDM porneste exercitiul si trimite parametrii (JSON).</summary>
         public override void OnInit(string json)
         {

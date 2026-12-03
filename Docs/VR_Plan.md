@@ -28,7 +28,7 @@ pe ramura git **`vr`**; varianta de desktop rămâne neschimbată pe `main` și 
 | 5 | Atingerea căsuțelor cu mâna: orice parte a ei (degete, palmă, pumn, încheietură), doar mâna aleasă | **făcut** |
 | 6 | Interfața în VR: textele (nivel, al cui e rândul, rezultat) pe un Canvas în lume, nu pe ecran; meniul jocului dispare (îl înlocuiește platforma) | **făcut** |
 | 7 | Probă în editor cu **TRAVEE > Control Panel (Editor)** (fără cască): Start Game / Stop Game, rezultatul | **făcut** |
-| 8 | Build `.apk` și probă pe cască (de tine) | de făcut |
+| 8 | Build `.apk` și probă pe cască (de tine) | **build făcut**; proba pe cască: de făcut |
 | 9 | Trimiterea către echipa TRAVEE: numele jocului, `com.travee.exercises.xsi0`, `XSi0Parameters.json`, cheile de date (deocamdată niciuna) | de făcut |
 
 ## Pasul 2 – ce s-a făcut
@@ -253,3 +253,50 @@ Rezultatul (câte un element pentru fiecare meci terminat):
 3. Apasă Play. Jocul pornește cu parametrii aleși (vezi `[TRAVEE] OnInit` în consolă).
 4. În fereastra Control Panel: **Start Game**, apoi joacă cu mouse-ul (click pe căsuțe); schimbă nivelul sau
    peisajul cu sliderele; **Stop Game**; **Stop Activity**. Notițele, evenimentele și rezultatul apar în fereastră.
+
+## Pasul 8 – build-ul `.apk` și proba pe cască
+
+### Cum ajunge jocul în platformă (din ghid)
+
+Jocul nu se încarcă direct de noi: echipa TRAVEE îl adaugă în platforma web de administrare, pe baza unui
+fișier text cu numele jocului, numele pachetului (`com.travee.exercises.xsi0`), cheile de date ale pacientului
+(niciuna) și JSON-ul cu parametrii (`XSi0Parameters.json`). Pe cască, jocul îl pornește aplicația lor,
+**TraveeMDM**, care îi trimite parametrii; meciurile încep la „Start Game” din platforma web. Cum se predă
+`.apk`-ul nu scrie în ghid: se întreabă echipa (pasul 9).
+
+### Modul de probă (fără platformă)
+
+Instalat direct pe o cască, fără TraveeMDM, jocul ar aștepta la nesfârșit parametrii și „Start Game”. De aceea,
+pe obiectul `SessionContainer` e componenta `StandaloneTestMode`: dacă în 5 secunde platforma nu a pornit
+exercițiul, jocul pornește singur cu parametrii de probă (mâna stângă, nivel 1, pădure, tabla la 120 cm
+înălțime și 60 cm distanță; se schimbă din Inspector) și meciurile se joacă unul după altul.
+Merge **doar în build-urile de dezvoltare** (Development Build). În build-ul pentru platformă nu face nimic, iar
+în editor jocul îl pornește Control Panel-ul.
+
+### Build-ul
+
+- **TRAVEE > Build .apk de probă (Quest)**: build de dezvoltare al scenei VR, în `Builds/XSi0-proba.apk`
+  (folderul `Builds` nu intră în git).
+- Pentru platforma TRAVEE: build-ul normal, fără Development Build (File > Build Profiles > Android).
+- La fiecare build, pachetul TRAVEE crește singur versiunea (`0.1.<n>b`, Bundle Version Code + 1).
+
+### Instalarea pe o cască Quest (pentru probă)
+
+1. Pe cască: modul dezvoltator activat (din aplicația Meta Horizon de pe telefon, contul cu cont de dezvoltator).
+2. Pe calculator: **Meta Quest Developer Hub** (gratuit, de la Meta); conectezi casca prin cablu USB și accepți
+   pe cască „Allow USB debugging”.
+3. În Developer Hub: Device Manager → Apps → Install APK → alegi `Builds/XSi0-proba.apk`.
+   (Sau, din linia de comandă: `adb install -r Builds/XSi0-proba.apk`.)
+4. Pe cască: Library → Unknown Sources → „X și 0”.
+5. Stai pe scaun, privește înainte; după ~5 secunde pornește moneda, apoi meciul. Joci atingând căsuțele cu
+   mâna stângă (fără controlere: mâinile sunt urmărite de cască).
+
+### Ce merită urmărit pe cască
+
+- tabla: la 60 cm și la înălțimea ochilor e bine, sau trebuie altă poziție implicită?
+- atingerea cu mâna: se alege căsuța ușor, cu palma / pumnul / degetul? se aleg căsuțe din greșeală?
+  (pragurile se reglează pe `AtingereMana`: 2,5 cm atingere, 12 cm evidențiere, 0,2 s);
+- panourile cu texte (dreapta): se citesc? unghiul e confortabil?
+- moneda: acoperă tot câmpul vizual?
+- personajul: mișcarea mâinii lui spre tablă, de aproape;
+- fluiditatea (fără sacadări) în toate cele trei peisaje.
