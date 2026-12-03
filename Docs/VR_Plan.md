@@ -177,7 +177,7 @@ un panou așezat ca pe desktop, întors mereu spre capul pacientului:
 |---|---|
 | Jocul (nivelul, cine e X și 0, al cui e rândul) | lângă colțul de sus al tablei, **fără fundal**, ca textele din colțul ecranului pe desktop |
 | Rezultatul | lângă tablă, la mijloc, **fără fundal** (ca cardul din dreapta pe desktop) |
-| Aruncarea monedei | ca pe desktop, „pe tot ecranul”: un ecran care umple tot câmpul vizual și stă lipit de privire (se mișcă odată cu capul, deci acoperă tot oriunde s-ar uita pacientul), apoi dispare după aruncare |
+| Aruncarea monedei | ca pe desktop, „pe tot ecranul”: moneda mare, lipită de privire (se mișcă odată cu capul), apoi dispare după aruncare; **fără fundal** (lumea se vede prin el), cu texte albe cu contur negru, ca să se citească peste orice peisaj |
 | Meniul | nu apare: meciurile le pornește platforma |
 
 Butoanele („Meniu”, „Joacă din nou”, „Alege alt nivel”) și indiciul pentru mouse sunt ascunse.
@@ -326,3 +326,13 @@ Cum o încerci tu:
 3. Se deschide fereastra simulatorului: din panoul lui de intrare alegi mâinile în loc de controlere
    (tastele `[` / `]` schimbă tipul de intrare), apoi le miști cu tastatura și mouse-ul (W/A/S/D/R/F, săgeți).
 4. Capul simulatorului e la 1,70 m (în picioare); pacientul stă pe scaun, deci tabla pare mai jos decât pe cască.
+
+### Panoul de final (al pachetului TRAVEE)
+
+La „Stop Game” (clinic) și la sfârșitul unei iterații (acasă), pachetul arată panoul lui de final. Textul lui
+implicit („Felicitări! Ai cules tot!”) era cel al jocului cu fructe din pachet; acum jocul pune socoteala sesiunii:
+
+- clinic: „Gata, jocul s-a încheiat!” și, dedesubt, „Meciuri: 3 · Câștigate: 2 · Remize: 1 · Pierdute: 0”;
+- acasă: „Bravo, ai terminat!” și cifrele iterației.
+
+Panoul stă puțin în spatele tablei, așa că, cât e afișat, tabla se ascunde; revine la meciul următor.

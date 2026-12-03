@@ -91,4 +91,34 @@ namespace Travee.TicTacToe.VR
                    $"pe partea afectată: {report.PatientMovesOnAffectedSide}. Timp mediu de reacție: {report.AverageReactionMs} ms.";
         }
     }
+
+    /// <summary>
+    /// Socoteala meciurilor dintr-o sesiune (clinic: intre Start si Stop Game; acasa: o iteratie), pentru textul de
+    /// pe panoul de final al pachetului TRAVEE. Fara el, panoul arata textul implicit al pachetului.
+    /// </summary>
+    public class SessionTally
+    {
+        public int Played, Won, Draws, Lost;
+
+        public void Reset() => Played = Won = Draws = Lost = 0;
+
+        public void Add(MatchReport report)
+        {
+            Played++;
+            switch (report.Outcome)
+            {
+                case Core.MatchOutcome.PatientWin: Won++; break;
+                case Core.MatchOutcome.Draw: Draws++; break;
+                default: Lost++; break;
+            }
+        }
+
+        /// <summary>Textul panoului de final: titlul, apoi „Meciuri: 3 · Câștigate: 2 · Remize: 1 · Pierdute: 0”.</summary>
+        public string FinishText(string title)
+        {
+            if (Played == 0) return title;
+            // Doua randuri: panoul pachetului e ingust; cifrele mai mici (TextMeshPro: <size>).
+            return $"{title}\n<size=70%>Meciuri: {Played} · Câștigate: {Won} · Remize: {Draws} · Pierdute: {Lost}</size>";
+        }
+    }
 }

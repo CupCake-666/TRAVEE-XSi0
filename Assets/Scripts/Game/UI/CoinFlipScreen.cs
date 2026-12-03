@@ -57,6 +57,24 @@ namespace Travee.TicTacToe.UI
             resultLabel.rectTransform.Centered(new Vector2(0, -300), new Vector2(1400, 90));
         }
 
+        /// <summary>
+        /// Fara fundal (in VR): se vede lumea prin ecranul monedei. Textele devin albe, cu contur inchis, ca sa se
+        /// citeasca peste orice (cer de zi, munte noaptea, plaja).
+        /// </summary>
+        public void UseTransparentBackground()
+        {
+            var background = GetComponent<Image>();
+            if (background != null) background.color = new Color(background.color.r, background.color.g, background.color.b, 0f);
+            foreach (var label in new[] { title, resultLabel })
+            {
+                label.color = Color.white;
+                var outline = label.GetComponent<Outline>();
+                if (outline == null) outline = label.gameObject.AddComponent<Outline>();
+                outline.effectColor = new Color(0f, 0f, 0f, 0.85f);
+                outline.effectDistance = new Vector2(3f, -3f);
+            }
+        }
+
         /// <summary>Imaginea rotunda a monedei (un asset). Daca lipseste, se genereaza una din cod la pornire.</summary>
         public void SetCoinSprite(Sprite sprite)
         {

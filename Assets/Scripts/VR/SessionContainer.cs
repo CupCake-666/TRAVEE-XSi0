@@ -51,6 +51,7 @@ namespace Travee.TicTacToe.VR
         /// <summary>Butoanele din platforma web: „Start Game” si „Stop Game” (vezi XSi0Parameters.json).</summary>
         public override void OnCustomEvent(string eventName)
         {
+            Debug.Log("[TRAVEE] OnCustomEvent: " + eventName);
             if (eventName == "startgame") _clinicalUseController.StartGame();
             if (eventName == "stopgame") _clinicalUseController.StopGame();
         }

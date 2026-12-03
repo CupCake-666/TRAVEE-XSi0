@@ -170,6 +170,7 @@ namespace Travee.TicTacToe.VR.Editor
             {
                 // Aranjarea de desktop, dar fundalul patrat (nu 16:9): in casca se vede si mult in sus si in jos.
                 coin.LayoutFullScreen();
+                coin.UseTransparentBackground();
                 UI.UIFactory.Detach((RectTransform)coin.transform, new Vector2(1920f, 1920f));
             }
             var result = canvas.GetComponentInChildren<UI.ResultScreen>(true);

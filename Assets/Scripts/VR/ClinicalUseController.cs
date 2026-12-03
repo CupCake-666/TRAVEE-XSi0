@@ -18,6 +18,7 @@ namespace Travee.TicTacToe.VR
         float pauseBetweenMatches = 4f;
 
         InputData _inputData;
+        readonly SessionTally _tally = new SessionTally();
         bool _playing;
         Coroutine _next;
 
@@ -50,7 +51,9 @@ namespace Travee.TicTacToe.VR
                 return;
             }
             if (_finishExercisePanelsController != null) _finishExercisePanelsController.Hide();
+            XSi0GameLink.SetBoardVisible(true);
             _playing = true;
+            _tally.Reset();
             _timerController.StartTimer();
             _eventsManager.EventName = "onGameIsPlaying";
             _outputDataController.SendNoteInformation(
@@ -69,7 +72,12 @@ namespace Travee.TicTacToe.VR
             _timerController.StopTimer();
             _eventsManager.EventName = "onNoGameIsPlaying";
             if (_finishExercisePanelsController != null)
+            {
+                _finishExercisePanelsController.SetText(FinishExercisePanelType.PANEL_TYPE_CLINICAL_USE,
+                    _tally.FinishText("Gata, jocul s-a încheiat!"));
                 _finishExercisePanelsController.Show(FinishExercisePanelType.PANEL_TYPE_CLINICAL_USE);
+                XSi0GameLink.SetBoardVisible(false);
+            }
             _outputDataController.SendNoteInformation(
                 "Stop sesiune de joc. Durată: " + _timerController.GameDuration.ToString("m' min 's' sec'") + ".");
         }
@@ -84,6 +92,7 @@ namespace Travee.TicTacToe.VR
         {
             _outputDataController.PushGameSession(SessionReports.ToOutput(report, _inputData.BodySide));
             _outputDataController.SendNoteInformation(SessionReports.Note(report));
+            _tally.Add(report);
             if (_playing) _next = StartCoroutine(NextMatchAfterPause());
         }
 

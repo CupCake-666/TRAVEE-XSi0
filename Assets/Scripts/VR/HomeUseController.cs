@@ -19,6 +19,7 @@ namespace Travee.TicTacToe.VR
 
         InputData _inputData;
         int _matchesPlayed;
+        readonly SessionTally _tally = new SessionTally();
         bool _playing;
         Coroutine _next;
 
@@ -43,7 +44,9 @@ namespace Travee.TicTacToe.VR
                 return;
             }
             if (_finishExercisePanelsController != null) _finishExercisePanelsController.Hide();
+            XSi0GameLink.SetBoardVisible(true);
             _matchesPlayed = 0;
+            _tally.Reset();
             _playing = true;
             _timerController.StartTimer();
             StartMatch();
@@ -71,6 +74,7 @@ namespace Travee.TicTacToe.VR
         {
             _outputDataController.PushGameSession(SessionReports.ToOutput(report, _inputData.BodySide));
             _matchesPlayed++;
+            _tally.Add(report);
             if (_matchesPlayed >= Mathf.Max(1, _inputData.IterationCount))
             {
                 // Iteratia s-a terminat. Platforma numara iteratiile doar daca e anuntata.
@@ -103,7 +107,12 @@ namespace Travee.TicTacToe.VR
             if (game != null) game.Controller.StopMatch();
             _timerController.StopTimer();
             if (showPanel && _finishExercisePanelsController != null)
+            {
+                _finishExercisePanelsController.SetText(FinishExercisePanelType.PANEL_TYPE_HOME_USE,
+                    _tally.FinishText("Bravo, ai terminat!"));
                 _finishExercisePanelsController.Show(FinishExercisePanelType.PANEL_TYPE_HOME_USE);
+                XSi0GameLink.SetBoardVisible(false);
+            }
         }
     }
 }

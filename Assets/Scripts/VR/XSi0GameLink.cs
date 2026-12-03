@@ -53,5 +53,16 @@ namespace Travee.TicTacToe.VR
         }
 
         public static DifficultyLevel Level(InputData input) => input.Level;
+
+        /// <summary>
+        /// Ascunde tabla (si piesele) cat timp e afisat panoul de final al pachetului TRAVEE: panoul sta putin in
+        /// spatele tablei, iar piesele s-ar vedea peste el. Tabla revine la meciul urmator.
+        /// </summary>
+        public static void SetBoardVisible(bool visible)
+        {
+            var game = Game;
+            if (game != null && game.Board != null && game.Board.gameObject.activeSelf != visible)
+                game.Board.gameObject.SetActive(visible);
+        }
     }
 }
