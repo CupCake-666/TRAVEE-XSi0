@@ -191,6 +191,20 @@ namespace Travee.TicTacToe.UI
             screen.sizeDelta = size;
         }
 
+        /// <summary>
+        /// Text care se citeste peste orice fundal (cer de zi, munte noaptea, plaja) fara un card in spate: alb, cu
+        /// contur negru. In VR e stilul textelor fara fundal (moneda, panourile de langa tabla).
+        /// </summary>
+        public static void ReadableOverScene(Text label)
+        {
+            if (label == null) return;
+            label.color = Color.white;
+            var outline = label.GetComponent<Outline>();
+            if (outline == null) outline = label.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0f, 0f, 0f, 0.85f);
+            outline.effectDistance = new Vector2(3f, -3f);
+        }
+
         /// <summary>Ascunde un element de interfata (de exemplu un buton care in VR nu are rost).</summary>
         public static void Hide(Component element)
         {

@@ -110,7 +110,12 @@ namespace Travee.TicTacToe.UI
             }
 
             float width = PanelSize.x - 20f;
-            foreach (var label in new[] { header, playerInfo, status }) label.alignment = TextAnchor.MiddleCenter;
+            // Ca la moneda: texte albe cu contur, ca sa se citeasca fara card peste peisaj.
+            foreach (var label in new[] { header, playerInfo, status })
+            {
+                label.alignment = TextAnchor.MiddleCenter;
+                UIFactory.ReadableOverScene(label);
+            }
             header.fontSize = 48;
             header.rectTransform.Centered(new Vector2(0, 80), new Vector2(width, 70));
             playerInfo.fontSize = 40;

@@ -175,8 +175,8 @@ un panou așezat ca pe desktop, întors mereu spre capul pacientului:
 
 | Ecran | În VR |
 |---|---|
-| Jocul (nivelul, cine e X și 0, al cui e rândul) | lângă colțul de sus al tablei, **fără fundal**, ca textele din colțul ecranului pe desktop |
-| Rezultatul | lângă tablă, la mijloc, **fără fundal** (ca cardul din dreapta pe desktop) |
+| Jocul (nivelul, cine e X și 0, al cui e rândul) | lângă colțul de sus al tablei, **fără fundal**, ca textele din colțul ecranului pe desktop; texte albe cu contur negru, ca la monedă |
+| Rezultatul | lângă tablă, la mijloc, **fără fundal** (ca cardul din dreapta pe desktop); texte albe cu contur negru, ca la monedă (titlul nu mai e colorat după rezultat) |
 | Aruncarea monedei | ca pe desktop, „pe tot ecranul”: moneda mare, lipită de privire (se mișcă odată cu capul), apoi dispare după aruncare; **fără fundal** (lumea se vede prin el), cu texte albe cu contur negru, ca să se citească peste orice peisaj |
 | Meniul | nu apare: meciurile le pornește platforma |
 

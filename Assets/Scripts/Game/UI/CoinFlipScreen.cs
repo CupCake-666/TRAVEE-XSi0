@@ -65,14 +65,8 @@ namespace Travee.TicTacToe.UI
         {
             var background = GetComponent<Image>();
             if (background != null) background.color = new Color(background.color.r, background.color.g, background.color.b, 0f);
-            foreach (var label in new[] { title, resultLabel })
-            {
-                label.color = Color.white;
-                var outline = label.GetComponent<Outline>();
-                if (outline == null) outline = label.gameObject.AddComponent<Outline>();
-                outline.effectColor = new Color(0f, 0f, 0f, 0.85f);
-                outline.effectDistance = new Vector2(3f, -3f);
-            }
+            UIFactory.ReadableOverScene(title);
+            UIFactory.ReadableOverScene(resultLabel);
         }
 
         /// <summary>Imaginea rotunda a monedei (un asset). Daca lipseste, se genereaza una din cod la pornire.</summary>

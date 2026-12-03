@@ -13,6 +13,9 @@ namespace Travee.TicTacToe.UI
         [SerializeField] Button againButton;
         [SerializeField] Button menuButton;
 
+        [SerializeField, Tooltip("Bifat (în VR): titlul rămâne alb, cu contur, ca celelalte texte; nu primește culoarea rezultatului.")]
+        bool whiteTitle;
+
         bool wired;
 
         public event Action PlayAgainRequested;
@@ -91,6 +94,10 @@ namespace Travee.TicTacToe.UI
             }
 
             float width = PanelSize.x - 20f;
+            // Ca la moneda: texte albe cu contur, ca sa se citeasca fara card peste peisaj.
+            whiteTitle = true;
+            UIFactory.ReadableOverScene(title);
+            UIFactory.ReadableOverScene(message);
             title.fontSize = 60;
             title.rectTransform.Centered(new Vector2(0, 70), new Vector2(width, 200));
             message.fontSize = 38;
@@ -100,7 +107,7 @@ namespace Travee.TicTacToe.UI
         public void Show(string titleText, string messageText, Color titleColor)
         {
             title.text = titleText;
-            title.color = titleColor;
+            title.color = whiteTitle ? Color.white : titleColor;
             message.text = messageText;
             gameObject.SetActive(true);
         }
