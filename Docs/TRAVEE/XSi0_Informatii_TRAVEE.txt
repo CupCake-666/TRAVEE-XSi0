@@ -1,0 +1,473 @@
+INFORMAȚII PENTRU PLATFORMA WEB DE ADMINISTRARE TRAVEE
+Exercițiul prin joc „X și 0”
+=========================================================
+
+(Conform ghidului „Dezvoltarea de exerciții prin joc pentru platforma TRAVEE”, secțiunea
+„Platforma web de administrare”.)
+
+
+1. Numele aplicației de tip exercițiu prin joc
+----------------------------------------------
+X și 0
+(în engleză: Tic-Tac-Toe)
+
+
+2. Numele pachetului aplicației .apk
+------------------------------------
+com.travee.exercises.xsi0
+
+
+3. Cheile datelor pacientului la care aplicația are nevoie de acces
+-------------------------------------------------------------------
+Niciuna. Exercițiul nu folosește depozitele PatientData și PatientFileData (nici spațiul accesibil,
+nici înregistrarea mișcării).
+
+
+4. Structura datelor de intrare (JSON)
+--------------------------------------
+Documentul complet este la sfârșitul acestui fișier și, separat, în fișierul XSi0Parameters.json.
+
+Pe scurt:
+
+  Parametru        Tip    Valori                                        Implicit  În timpul jocului
+  ---------------  -----  --------------------------------------------  --------  -----------------
+  BodySide         list   0 = stânga, 1 = dreapta (mâna cu care joacă)  0         nu
+  IterationCount   int    1–20 jocuri (doar acasă)                      3         –
+  Nivel            list   0–3 = nivelurile 1–4 ale adversarului (AI)    0         da (de la meciul următor)
+  Peisaj           list   0 pădure, 1 munte noaptea, 2 plajă            0         da
+  PartePersonaj    list   0 partea mâinii afectate, 1 partea sănătoasă  0         da
+  InaltimeTabla    int    60–160 cm (înălțimea centrului tablei)        120       nu
+  DistantaTabla    int    30–120 cm (distanța tablei față de pacient)   60        nu
+
+  Categorii: „Game” (Joc) și „Board” (Tabla).
+  Butoane: „Start Game” (startgame, tip start) și „Stop Game” (stopgame, tip stop).
+  Evenimente emise de joc: „onNoGameIsPlaying” și „onGameIsPlaying”.
+
+
+Informații suplimentare (pentru echipa TRAVEE)
+==============================================
+
+Cum funcționează
+  - Pacientul joacă X și 0 cu un personaj animat (AI), pe o tablă 3D din fața lui. Alege o căsuță
+    atingând-o cu mâna aleasă (BodySide): orice parte a mâinii (degete, palmă, pumn), ca să poată juca
+    și pacienții care nu își mișcă degetele. Mâinile sunt urmărite de cască, fără controlere.
+  - Clinic: între „Start Game” și „Stop Game” se joacă meciuri unul după altul.
+  - Acasă: o iterație = IterationCount meciuri; la final apare panoul de final al pachetului
+    (continuă / ieși). Se apelează OnIterationCompleted() la fiecare iterație.
+
+Rezultatul trimis (OnStop), câte un element în GameSessions pentru fiecare meci terminat
+  Pe lângă StartTime, FinishTime și BodySide (din pachet):
+    Nivel                   int   nivelul AI-ului, 1–4
+    PacientCastigat         bool
+    Remiza                  bool
+    AICastigat              bool
+    PacientaIncepe          bool  pacientul a câștigat aruncarea monedei (joacă cu X)
+    MutariPacient           int
+    MutariPeParteaAfectata  int   mutări în coloana de pe partea mâinii afectate
+    TimpMediuReactieMs      int   timpul mediu de gândire al pacientului, în milisecunde
+  Un meci oprit înainte de final (Stop Game) nu intră în rezultat.
+
+Notițe trimise terapeutului („Activity Notes”)
+  - la Start Game: nivelul și mâna;
+  - după fiecare meci: rezultatul, mutările, mutările pe partea afectată, timpul mediu de reacție;
+  - la Stop Game: durata sesiunii.
+
+Date tehnice
+  - Unity 6000.3, com.travee.activity 0.0.2, Meta XR SDK 205, OpenXR.
+  - Versiunea curentă: 0.1.3b (Bundle Version Code 4).
+  - Scena principală: XSi0_VR (singura din build); obiectul SessionContainer.
+
+
+Întrebări pentru echipa TRAVEE
+==============================
+
+1. Cum vă predăm aplicația .apk (e-mail, link, instalare de către voi pe căști)?
+   Dorim să facem prima probă pe cască pornind exercițiul din platforma web.
+
+2. Când se afișează panoul de final al pachetului (FinishExercisePanelsController, copiat din exemplul
+   „Example Game”), în editor apare eroarea:
+     „There must be at most one PointableCanvasModule in the scene”
+   (din Oculus.Interaction.PointableCanvasModule.Awake). Panourile de final au câte un
+   PointableCanvasModule, iar sistemele adăugate automat de pachet (UILockPanel,
+   AutoRecenterPatientPanel) mai aduc unul. Fluxul nu este afectat (panoul apare, Continuă / Ieși
+   funcționează). Apare și la „Example Game”? Este ceva ce trebuie să facem altfel?
+
+
+=========================================================
+ANEXĂ – XSi0Parameters.json (documentul complet)
+=========================================================
+
+{
+    "inputParameters": [
+        {
+            "name": "BodySide",
+            "text": [
+                {
+                    "language": "en",
+                    "value": "Side"
+                },
+                {
+                    "language": "ro",
+                    "value": "Mână"
+                }
+            ],
+            "type": "list",
+            "value": [
+                {
+                    "text": [
+                        {
+                            "language": "en",
+                            "value": "Left"
+                        },
+                        {
+                            "language": "ro",
+                            "value": "Stânga"
+                        }
+                    ],
+                    "value": "0"
+                },
+                {
+                    "text": [
+                        {
+                            "language": "en",
+                            "value": "Right"
+                        },
+                        {
+                            "language": "ro",
+                            "value": "Dreapta"
+                        }
+                    ],
+                    "value": "1"
+                }
+            ],
+            "defaultValue": "0",
+            "isImplicit": true,
+            "runtimeUpdate": false,
+            "observedEvents": [
+                {
+                    "name": "enable",
+                    "activeEventNames": [
+                        "onNoGameIsPlaying"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "IterationCount",
+            "text": [
+                {
+                    "language": "en",
+                    "value": "Iterations"
+                },
+                {
+                    "language": "ro",
+                    "value": "Iterații"
+                }
+            ],
+            "finalText": [
+                {
+                    "language": "en",
+                    "value": "games"
+                },
+                {
+                    "language": "ro",
+                    "value": "jocuri"
+                }
+            ],
+            "type": "int",
+            "defaultValue": "3",
+            "minValue": "1",
+            "maxValue": "20",
+            "isImplicit": true,
+            "homeUseOnly": true
+        },
+        {
+            "name": "Nivel",
+            "text": [
+                {
+                    "language": "en",
+                    "value": "AI level"
+                },
+                {
+                    "language": "ro",
+                    "value": "Nivelul AI-ului"
+                }
+            ],
+            "type": "list",
+            "value": [
+                {
+                    "text": [
+                        {
+                            "language": "en",
+                            "value": "1 - Very easy"
+                        },
+                        {
+                            "language": "ro",
+                            "value": "1 - Foarte ușor"
+                        }
+                    ],
+                    "value": "0"
+                },
+                {
+                    "text": [
+                        {
+                            "language": "en",
+                            "value": "2 - Easy"
+                        },
+                        {
+                            "language": "ro",
+                            "value": "2 - Ușor"
+                        }
+                    ],
+                    "value": "1"
+                },
+                {
+                    "text": [
+                        {
+                            "language": "en",
+                            "value": "3 - Medium"
+                        },
+                        {
+                            "language": "ro",
+                            "value": "3 - Mediu"
+                        }
+                    ],
+                    "value": "2"
+                },
+                {
+                    "text": [
+                        {
+                            "language": "en",
+                            "value": "4 - Challenge"
+                        },
+                        {
+                            "language": "ro",
+                            "value": "4 - Provocare"
+                        }
+                    ],
+                    "value": "3"
+                }
+            ],
+            "defaultValue": "0",
+            "runtimeUpdate": true,
+            "categoryName": "Game"
+        },
+        {
+            "name": "Peisaj",
+            "text": [
+                {
+                    "language": "en",
+                    "value": "Environment"
+                },
+                {
+                    "language": "ro",
+                    "value": "Peisaj"
+                }
+            ],
+            "type": "list",
+            "value": [
+                {
+                    "text": [
+                        {
+                            "language": "en",
+                            "value": "Forest"
+                        },
+                        {
+                            "language": "ro",
+                            "value": "Pădure"
+                        }
+                    ],
+                    "value": "0"
+                },
+                {
+                    "text": [
+                        {
+                            "language": "en",
+                            "value": "Mountain at night"
+                        },
+                        {
+                            "language": "ro",
+                            "value": "Munte, noaptea"
+                        }
+                    ],
+                    "value": "1"
+                },
+                {
+                    "text": [
+                        {
+                            "language": "en",
+                            "value": "Beach"
+                        },
+                        {
+                            "language": "ro",
+                            "value": "Plajă"
+                        }
+                    ],
+                    "value": "2"
+                }
+            ],
+            "defaultValue": "0",
+            "runtimeUpdate": true,
+            "categoryName": "Game"
+        },
+        {
+            "name": "PartePersonaj",
+            "text": [
+                {
+                    "language": "en",
+                    "value": "Character stands on"
+                },
+                {
+                    "language": "ro",
+                    "value": "Personajul stă pe partea"
+                }
+            ],
+            "type": "list",
+            "value": [
+                {
+                    "text": [
+                        {
+                            "language": "en",
+                            "value": "Affected side"
+                        },
+                        {
+                            "language": "ro",
+                            "value": "Mâinii afectate"
+                        }
+                    ],
+                    "value": "0"
+                },
+                {
+                    "text": [
+                        {
+                            "language": "en",
+                            "value": "Healthy side"
+                        },
+                        {
+                            "language": "ro",
+                            "value": "Mâinii sănătoase"
+                        }
+                    ],
+                    "value": "1"
+                }
+            ],
+            "defaultValue": "0",
+            "runtimeUpdate": true,
+            "categoryName": "Game"
+        },
+        {
+            "name": "InaltimeTabla",
+            "text": [
+                {
+                    "language": "en",
+                    "value": "Board height"
+                },
+                {
+                    "language": "ro",
+                    "value": "Înălțimea tablei"
+                }
+            ],
+            "finalText": [
+                {
+                    "language": "en",
+                    "value": "cm"
+                },
+                {
+                    "language": "ro",
+                    "value": "cm"
+                }
+            ],
+            "type": "int",
+            "defaultValue": "120",
+            "minValue": "60",
+            "maxValue": "160",
+            "runtimeUpdate": false,
+            "categoryName": "Board"
+        },
+        {
+            "name": "DistantaTabla",
+            "text": [
+                {
+                    "language": "en",
+                    "value": "Board distance"
+                },
+                {
+                    "language": "ro",
+                    "value": "Distanța tablei"
+                }
+            ],
+            "finalText": [
+                {
+                    "language": "en",
+                    "value": "cm"
+                },
+                {
+                    "language": "ro",
+                    "value": "cm"
+                }
+            ],
+            "type": "int",
+            "defaultValue": "60",
+            "minValue": "30",
+            "maxValue": "120",
+            "runtimeUpdate": false,
+            "categoryName": "Board"
+        }
+    ],
+    "inputParameterCategories": [
+        {
+            "name": "Game",
+            "text": [
+                {
+                    "language": "en",
+                    "value": "Game"
+                },
+                {
+                    "language": "ro",
+                    "value": "Joc"
+                }
+            ]
+        },
+        {
+            "name": "Board",
+            "text": [
+                {
+                    "language": "en",
+                    "value": "Board"
+                },
+                {
+                    "language": "ro",
+                    "value": "Tabla"
+                }
+            ]
+        }
+    ],
+    "buttons": [
+        {
+            "name": "startgame",
+            "text": "Start Game",
+            "type": "start",
+            "observedEvents": [
+                {
+                    "name": "show",
+                    "activeEventNames": [
+                        "onNoGameIsPlaying"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "stopgame",
+            "text": "Stop Game",
+            "type": "stop",
+            "observedEvents": [
+                {
+                    "name": "show",
+                    "activeEventNames": [
+                        "onGameIsPlaying"
+                    ]
+                }
+            ]
+        }
+    ]
+}

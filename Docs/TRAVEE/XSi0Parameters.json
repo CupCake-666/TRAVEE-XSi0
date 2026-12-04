@@ -1,0 +1,374 @@
+{
+    "inputParameters": [
+        {
+            "name": "BodySide",
+            "text": [
+                {
+                    "language": "en",
+                    "value": "Side"
+                },
+                {
+                    "language": "ro",
+                    "value": "Mână"
+                }
+            ],
+            "type": "list",
+            "value": [
+                {
+                    "text": [
+                        {
+                            "language": "en",
+                            "value": "Left"
+                        },
+                        {
+                            "language": "ro",
+                            "value": "Stânga"
+                        }
+                    ],
+                    "value": "0"
+                },
+                {
+                    "text": [
+                        {
+                            "language": "en",
+                            "value": "Right"
+                        },
+                        {
+                            "language": "ro",
+                            "value": "Dreapta"
+                        }
+                    ],
+                    "value": "1"
+                }
+            ],
+            "defaultValue": "0",
+            "isImplicit": true,
+            "runtimeUpdate": false,
+            "observedEvents": [
+                {
+                    "name": "enable",
+                    "activeEventNames": [
+                        "onNoGameIsPlaying"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "IterationCount",
+            "text": [
+                {
+                    "language": "en",
+                    "value": "Iterations"
+                },
+                {
+                    "language": "ro",
+                    "value": "Iterații"
+                }
+            ],
+            "finalText": [
+                {
+                    "language": "en",
+                    "value": "games"
+                },
+                {
+                    "language": "ro",
+                    "value": "jocuri"
+                }
+            ],
+            "type": "int",
+            "defaultValue": "3",
+            "minValue": "1",
+            "maxValue": "20",
+            "isImplicit": true,
+            "homeUseOnly": true
+        },
+        {
+            "name": "Nivel",
+            "text": [
+                {
+                    "language": "en",
+                    "value": "AI level"
+                },
+                {
+                    "language": "ro",
+                    "value": "Nivelul AI-ului"
+                }
+            ],
+            "type": "list",
+            "value": [
+                {
+                    "text": [
+                        {
+                            "language": "en",
+                            "value": "1 - Very easy"
+                        },
+                        {
+                            "language": "ro",
+                            "value": "1 - Foarte ușor"
+                        }
+                    ],
+                    "value": "0"
+                },
+                {
+                    "text": [
+                        {
+                            "language": "en",
+                            "value": "2 - Easy"
+                        },
+                        {
+                            "language": "ro",
+                            "value": "2 - Ușor"
+                        }
+                    ],
+                    "value": "1"
+                },
+                {
+                    "text": [
+                        {
+                            "language": "en",
+                            "value": "3 - Medium"
+                        },
+                        {
+                            "language": "ro",
+                            "value": "3 - Mediu"
+                        }
+                    ],
+                    "value": "2"
+                },
+                {
+                    "text": [
+                        {
+                            "language": "en",
+                            "value": "4 - Challenge"
+                        },
+                        {
+                            "language": "ro",
+                            "value": "4 - Provocare"
+                        }
+                    ],
+                    "value": "3"
+                }
+            ],
+            "defaultValue": "0",
+            "runtimeUpdate": true,
+            "categoryName": "Game"
+        },
+        {
+            "name": "Peisaj",
+            "text": [
+                {
+                    "language": "en",
+                    "value": "Environment"
+                },
+                {
+                    "language": "ro",
+                    "value": "Peisaj"
+                }
+            ],
+            "type": "list",
+            "value": [
+                {
+                    "text": [
+                        {
+                            "language": "en",
+                            "value": "Forest"
+                        },
+                        {
+                            "language": "ro",
+                            "value": "Pădure"
+                        }
+                    ],
+                    "value": "0"
+                },
+                {
+                    "text": [
+                        {
+                            "language": "en",
+                            "value": "Mountain at night"
+                        },
+                        {
+                            "language": "ro",
+                            "value": "Munte, noaptea"
+                        }
+                    ],
+                    "value": "1"
+                },
+                {
+                    "text": [
+                        {
+                            "language": "en",
+                            "value": "Beach"
+                        },
+                        {
+                            "language": "ro",
+                            "value": "Plajă"
+                        }
+                    ],
+                    "value": "2"
+                }
+            ],
+            "defaultValue": "0",
+            "runtimeUpdate": true,
+            "categoryName": "Game"
+        },
+        {
+            "name": "PartePersonaj",
+            "text": [
+                {
+                    "language": "en",
+                    "value": "Character stands on"
+                },
+                {
+                    "language": "ro",
+                    "value": "Personajul stă pe partea"
+                }
+            ],
+            "type": "list",
+            "value": [
+                {
+                    "text": [
+                        {
+                            "language": "en",
+                            "value": "Affected side"
+                        },
+                        {
+                            "language": "ro",
+                            "value": "Mâinii afectate"
+                        }
+                    ],
+                    "value": "0"
+                },
+                {
+                    "text": [
+                        {
+                            "language": "en",
+                            "value": "Healthy side"
+                        },
+                        {
+                            "language": "ro",
+                            "value": "Mâinii sănătoase"
+                        }
+                    ],
+                    "value": "1"
+                }
+            ],
+            "defaultValue": "0",
+            "runtimeUpdate": true,
+            "categoryName": "Game"
+        },
+        {
+            "name": "InaltimeTabla",
+            "text": [
+                {
+                    "language": "en",
+                    "value": "Board height"
+                },
+                {
+                    "language": "ro",
+                    "value": "Înălțimea tablei"
+                }
+            ],
+            "finalText": [
+                {
+                    "language": "en",
+                    "value": "cm"
+                },
+                {
+                    "language": "ro",
+                    "value": "cm"
+                }
+            ],
+            "type": "int",
+            "defaultValue": "120",
+            "minValue": "60",
+            "maxValue": "160",
+            "runtimeUpdate": false,
+            "categoryName": "Board"
+        },
+        {
+            "name": "DistantaTabla",
+            "text": [
+                {
+                    "language": "en",
+                    "value": "Board distance"
+                },
+                {
+                    "language": "ro",
+                    "value": "Distanța tablei"
+                }
+            ],
+            "finalText": [
+                {
+                    "language": "en",
+                    "value": "cm"
+                },
+                {
+                    "language": "ro",
+                    "value": "cm"
+                }
+            ],
+            "type": "int",
+            "defaultValue": "60",
+            "minValue": "30",
+            "maxValue": "120",
+            "runtimeUpdate": false,
+            "categoryName": "Board"
+        }
+    ],
+    "inputParameterCategories": [
+        {
+            "name": "Game",
+            "text": [
+                {
+                    "language": "en",
+                    "value": "Game"
+                },
+                {
+                    "language": "ro",
+                    "value": "Joc"
+                }
+            ]
+        },
+        {
+            "name": "Board",
+            "text": [
+                {
+                    "language": "en",
+                    "value": "Board"
+                },
+                {
+                    "language": "ro",
+                    "value": "Tabla"
+                }
+            ]
+        }
+    ],
+    "buttons": [
+        {
+            "name": "startgame",
+            "text": "Start Game",
+            "type": "start",
+            "observedEvents": [
+                {
+                    "name": "show",
+                    "activeEventNames": [
+                        "onNoGameIsPlaying"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "stopgame",
+            "text": "Stop Game",
+            "type": "stop",
+            "observedEvents": [
+                {
+                    "name": "show",
+                    "activeEventNames": [
+                        "onGameIsPlaying"
+                    ]
+                }
+            ]
+        }
+    ]
+}

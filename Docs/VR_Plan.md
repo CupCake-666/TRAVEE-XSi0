@@ -29,7 +29,7 @@ pe ramura git **`vr`**; varianta de desktop rămâne neschimbată pe `main` și 
 | 6 | Interfața în VR: textele (nivel, al cui e rândul, rezultat) pe un Canvas în lume, nu pe ecran; meniul jocului dispare (îl înlocuiește platforma) | **făcut** |
 | 7 | Probă în editor cu **TRAVEE > Control Panel (Editor)** (fără cască): Start Game / Stop Game, rezultatul | **făcut** |
 | 8 | Build `.apk` și probă pe cască (de tine) | **build făcut**; proba pe cască: de făcut |
-| 9 | Trimiterea către echipa TRAVEE: numele jocului, `com.travee.exercises.xsi0`, `XSi0Parameters.json`, cheile de date (deocamdată niciuna) | de făcut |
+| 9 | Trimiterea către echipa TRAVEE: numele jocului, `com.travee.exercises.xsi0`, `XSi0Parameters.json`, cheile de date (niciuna) | **fișier pregătit** (`Docs/TRAVEE`); de trimis |
 
 ## Pasul 2 – ce s-a făcut
 
@@ -336,3 +336,12 @@ implicit („Felicitări! Ai cules tot!”) era cel al jocului cu fructe din pac
 - acasă: „Bravo, ai terminat!” și cifrele iterației.
 
 Panoul stă puțin în spatele tablei, așa că, cât e afișat, tabla se ascunde; revine la meciul următor.
+
+## Pasul 9 – fișierul pentru echipa TRAVEE
+
+În `Docs/TRAVEE`:
+- `XSi0_Informatii_TRAVEE.txt` – cele 4 informații cerute de ghid (numele jocului, numele pachetului, cheile de date
+  – niciuna –, JSON-ul cu parametrii, în anexă), plus o descriere scurtă a jocului, a rezultatului trimis și a
+  notițelor, și două întrebări: cum se predă `.apk`-ul și eroarea `PointableCanvasModule`;
+- `XSi0Parameters.json` – copia documentului din `Assets/Scripts/VR`. Dacă se schimbă parametrii, se copiază din nou
+  (și anexa din fișierul text).
