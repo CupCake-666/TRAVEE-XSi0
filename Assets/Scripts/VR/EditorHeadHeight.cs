@@ -1,32 +1,40 @@
 using Travee.TicTacToe.World;
 using UnityEngine;
-using UnityEngine.XR;
 
 namespace Travee.TicTacToe.VR
 {
     /// <summary>
-    /// Pe OVRCameraRig. Fara casca (de exemplu Play in editor), capul ar sta la nivelul podelei (originea
-    /// urmaririi), iar scena s-ar vedea de jos, de sub sol. Cat timp nu ruleaza nicio casca, ridicam
-    /// „TrackingSpace” la inaltimea ochilor unui pacient asezat. Cand casca porneste (pe Quest, dupa cateva
-    /// cadre; in Meta XR Simulator, dupa cateva secunde) il punem inapoi la 0: inaltimea o da urmarirea capului.
-    /// Verificarea se face la fiecare cadru, pentru ca la pornire casca nu e inca activa in primele cadre.
+    /// Pe OVRCameraRig. Locul lui OVRCameraRig in scena = locul ochilor pacientului: sistemul TRAVEE de recentrare
+    /// (PatientRecenterSystem, la pornirea scenei, automat si la comanda „Recenter Patient” din platforma) muta
+    /// rig-ul astfel incat ochii pacientului sa ajunga exact acolo, privind in directia rig-ului. De aceea rig-ul
+    /// sta la inaltimea ochilor unui pacient asezat (1,2 m), cu fata spre tabla (+Z), iar noi nu mai mutam nimic
+    /// pe casca – altfel ne-am bate cu recentrarea TRAVEE (ochii ajungeau la nivelul podelei).
+    ///
+    /// Componenta doar verifica asezarea: daca rig-ul a ramas la podea (scena veche), il ridica la inaltimea ochilor
+    /// in Awake, inainte ca sistemul TRAVEE sa-i retina pozitia initiala.
     /// </summary>
+    [DefaultExecutionOrder(-1000)]
     [RequireComponent(typeof(OVRCameraRig))]
     public class EditorHeadHeight : MonoBehaviour
     {
-        [SerializeField, Tooltip("Înălțimea ochilor (metri) cât timp nu rulează nicio cască.")]
+        [SerializeField, Tooltip("Înălțimea ochilor pacientului în scenă (metri). Tabla și personajul sunt așezate față de ea.")]
         float eyeHeight = Room3D.EyeHeight;
 
-        OVRCameraRig rig;
-
-        void Awake() => rig = GetComponent<OVRCameraRig>();
-
-        void Update()
+        void Awake()
         {
-            if (rig == null || rig.trackingSpace == null) return;
-            bool headset = XRSettings.isDeviceActive;
-            var wanted = headset ? Vector3.zero : new Vector3(0f, eyeHeight, 0f);
-            if (rig.trackingSpace.localPosition != wanted) rig.trackingSpace.localPosition = wanted;
+            var position = transform.position;
+            if (position.y < 0.3f)
+            {
+                Debug.LogWarning($"[TRAVEE] OVRCameraRig era la podea (y = {position.y:0.00} m); îl ridic la înălțimea ochilor, {eyeHeight:0.00} m.");
+                transform.position = new Vector3(position.x, eyeHeight, position.z);
+            }
+
+            var rig = GetComponent<OVRCameraRig>();
+            if (rig != null && rig.trackingSpace != null)
+            {
+                rig.trackingSpace.localPosition = Vector3.zero;
+                rig.trackingSpace.localRotation = Quaternion.identity;
+            }
         }
     }
 }

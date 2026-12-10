@@ -51,3 +51,6 @@ Desktop.ini
 /Assets/Art/Character/*.fbx
 /Assets/Art/Character/Animations/*.fbx
 /Assets/Art/Character/Textures/*.png
+/Assets/Art/Character/Niveluri/*.fbx
+/Assets/Art/Character/Niveluri/Textures/**/*.png
+/Assets/Art/Character/Niveluri/Textures/**/*.jpg

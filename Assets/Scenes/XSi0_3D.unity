@@ -153401,6 +153401,10 @@ MonoBehaviour:
   waveDuration: 2.5
   targetPreview: 0.7
   gazeAngle: 15
+  levelModels:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
 --- !u!1 &1481432590
 GameObject:
   m_ObjectHideFlags: 0

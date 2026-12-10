@@ -58,7 +58,7 @@ namespace Travee.TicTacToe.VR
             _eventsManager.EventName = "onGameIsPlaying";
             _outputDataController.SendNoteInformation(
                 $"Start sesiune de joc. Nivel {(int)_inputData.Level}, mâna " +
-                (_inputData.AffectedSide == Core.AffectedSide.Left ? "stângă." : "dreaptă."));
+                (_inputData.BothHands ? "oricare." : _inputData.AffectedSide == Core.AffectedSide.Left ? "stângă." : "dreaptă."));
             StartMatch();
         }
 

@@ -124,6 +124,37 @@ namespace Travee.TicTacToe.UI
             status.rectTransform.Centered(new Vector2(0, -70), new Vector2(width, 80));
         }
 
+        /// <summary>Marimea ecranului de joc in VR cand arata doar al cui e randul (deasupra tablei).</summary>
+        public static readonly Vector2 TurnBannerSize = new Vector2(900, 110);
+
+        bool turnOnly;
+
+        /// <summary>
+        /// VR: ecranul arata doar al cui e randul („Rândul tău” / „Rândul adversarului”), intr-un singur rand,
+        /// deasupra tablei (il aseaza VRInfoPanel). Nivelul si cine e X / 0 nu mai apar, ca sa nu distraga.
+        /// </summary>
+        public void UseTurnBanner()
+        {
+            turnOnly = true;
+            UIFactory.Hide(header);
+            UIFactory.Hide(playerInfo);
+            UIFactory.Hide(menuButton);
+            UIFactory.Hide(transform.Find("HintCard"));
+            UIFactory.Hide(transform.Find("InfoCard"));
+            UIFactory.Detach((RectTransform)transform, TurnBannerSize);
+            status.alignment = TextAnchor.MiddleCenter;
+            UIFactory.ReadableOverScene(status);
+            status.fontSize = 56;
+            status.rectTransform.Stretch();
+        }
+
+        /// <summary>Al cui e randul: textul lung pe desktop, scurt in VR (<see cref="UseTurnBanner"/>).</summary>
+        public void SetTurn(bool patientTurn)
+        {
+            if (turnOnly) status.text = patientTurn ? "Rândul tău" : "Rândul adversarului";
+            else status.text = patientTurn ? "Rândul tău – alege o căsuță" : "AI-ul se gândește…";
+        }
+
         public void Setup(DifficultyLevel level)
         {
             header.text = Texts.LevelName(level);

@@ -77231,8 +77231,7 @@ MonoBehaviour:
     Nivel: 0
     Peisaj: 0
     InaltimeTabla: 120
-    DistantaTabla: 60
-    PartePersonaj: 0
+    DistantaTabla: 45
   _clinicalUseController: {fileID: 716951437}
   _homeUseController: {fileID: 716951436}
 --- !u!4 &716951439
@@ -77263,7 +77262,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Travee.TicTacToe.VR::Travee.TicTacToe.VR.StandaloneTestMode
   waitSeconds: 5
-  inputJson: '{"BodySide":"0","Nivel":"0","Peisaj":"0","PartePersonaj":"0","InaltimeTabla":"120","DistantaTabla":"60"}'
+  inputJson: '{"BodySide":"0","Nivel":"0","Peisaj":"0","InaltimeTabla":"120","DistantaTabla":"45"}'
 --- !u!1 &717035308
 GameObject:
   m_ObjectHideFlags: 0
@@ -102212,7 +102211,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 400004, guid: 126d619cf4daa52469682f85c1378b4a, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: 1.2
       objectReference: {fileID: 0}
     - target: {fileID: 400004, guid: 126d619cf4daa52469682f85c1378b4a, type: 3}
       propertyPath: m_LocalPosition.z
@@ -102248,6 +102247,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 11400000, guid: 126d619cf4daa52469682f85c1378b4a, type: 3}
       propertyPath: _trackingOriginType
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 11400000, guid: 126d619cf4daa52469682f85c1378b4a, type: 3}
+      propertyPath: _enableDynamicResolution
       value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -160467,6 +160470,10 @@ MonoBehaviour:
   waveDuration: 2.5
   targetPreview: 0.7
   gazeAngle: 15
+  levelModels:
+  - {fileID: 919132149155446097, guid: b4495b34cef8c6044b55dbb911db66cf, type: 3}
+  - {fileID: 919132149155446097, guid: cdd3157b57a8d5447a9b43e5e0b7d317, type: 3}
+  - {fileID: -927199367670048503, guid: 83f5f5012c9e7e348bbdff6b4c29a514, type: 3}
 --- !u!1 &1481432590
 GameObject:
   m_ObjectHideFlags: 0
@@ -177812,6 +177819,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Travee.TicTacToe.VR::Travee.TicTacToe.VR.HandTouchInput
   hand: 0
+  bothHands: 0
   touchDistance: 0.025
   hoverDistance: 0.12
   maxDepth: 0.15

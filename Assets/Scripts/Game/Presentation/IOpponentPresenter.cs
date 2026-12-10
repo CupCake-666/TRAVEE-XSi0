@@ -17,6 +17,9 @@ namespace Travee.TicTacToe
         /// <summary>S-a schimbat partea afectata (personajul isi poate schimba locul).</summary>
         void OnAffectedSideChanged(AffectedSide side);
 
+        /// <summary>Nivelul meciului care urmeaza (in 3D, fiecare nivel are personajul lui).</summary>
+        void SetLevel(DifficultyLevel level);
+
         /// <summary>Incepe un meci (dupa coin flip).</summary>
         void OnMatchStart();
 
@@ -41,6 +44,7 @@ namespace Travee.TicTacToe
     {
         public void OnMenu() { }
         public void OnAffectedSideChanged(AffectedSide side) { }
+        public void SetLevel(DifficultyLevel level) { }
         public void OnMatchStart() { }
         public void OnPatientTurn() { }
 

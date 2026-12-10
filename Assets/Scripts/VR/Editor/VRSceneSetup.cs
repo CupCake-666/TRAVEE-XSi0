@@ -22,7 +22,7 @@ namespace Travee.TicTacToe.VR.Editor
     static class VRSceneSetup
     {
         const string DesktopScenePath = "Assets/Scenes/XSi0_3D.unity";
-        public const string ScenePath = "Assets/Scenes/XSi0_VR.unity";
+        public const string ScenePath = "Assets/Scenes/Tic Tac Toe.unity";
 
         const string CameraRigPrefab = "Packages/com.meta.xr.sdk.core/Prefabs/OVRCameraRig.prefab";
         const string HandPrefab = "Packages/com.meta.xr.sdk.core/Prefabs/OVRHandPrefab.prefab";
@@ -103,14 +103,16 @@ namespace Travee.TicTacToe.VR.Editor
             if (rig != null)
             {
                 if (rig.GetComponent<EditorHeadHeight>() == null) rig.gameObject.AddComponent<EditorHeadHeight>();
+                rig.transform.SetPositionAndRotation(new Vector3(0f, Room3D.EyeHeight, 0f), Quaternion.identity);
                 return rig;
             }
 
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CameraRigPrefab);
             var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
             go.name = "OVRCameraRig";
-            // Originea = podeaua sub pacient; el sta pe scaun, cu fata spre tabla (inainte, pe Z).
-            go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            // Rig-ul = ochii pacientului asezat, cu fata spre tabla (inainte, pe Z): recentrarea TRAVEE
+            // (PatientRecenterSystem) aduce ochii pacientului exact in pozitia rig-ului din scena.
+            go.transform.SetPositionAndRotation(new Vector3(0f, Room3D.EyeHeight, 0f), Quaternion.identity);
             rig = go.GetComponent<OVRCameraRig>();
 
             var manager = go.GetComponent<OVRManager>();

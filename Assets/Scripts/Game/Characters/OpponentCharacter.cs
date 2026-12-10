@@ -68,6 +68,23 @@ namespace Travee.TicTacToe.Characters
         [SerializeField, Range(1f, 60f), Tooltip("Cât de „drept” trebuie să se uite pacientul spre el ca să-i facă cu mâna (grade).")]
         float gazeAngle = 15f;
 
+        [Header("Personajul pe niveluri")]
+        [SerializeField, Tooltip("Modelele Mixamo (rig Humanoid) pentru nivelurile 2, 3 și 4. Nivelul 1 e modelul de bază " +
+                                 "(cel din scenă). Un loc gol = la nivelul acela rămâne modelul de bază.")]
+        GameObject[] levelModels = new GameObject[3];
+
+        // Infatisarile personajului: 0 = modelul de baza (nivelul 1), 1..3 = levelModels. Cea folosita e sub acest
+        // obiect (Animator-ul ei e al nostru); celelalte stau in „garderoba”, un obiect inactiv de langa el.
+        int currentLook;
+        float baseHeight;                       // inaltimea finala a personajului de baza (metri), dupa FitToBoard
+        Transform wardrobe;
+        readonly Dictionary<int, Transform> storedLooks = new Dictionary<int, Transform>();
+        readonly Dictionary<int, Avatar> lookAvatars = new Dictionary<int, Avatar>();
+        // Poza de baza (T-pose, din model) a fiecarei infatisari: o refacem la schimbare, ca masuratorile
+        // (inaltime, brat) sa nu se faca pe ultima poza din animatie.
+        readonly Dictionary<int, List<(Transform bone, Vector3 position, Quaternion rotation, Vector3 scale)>> restPoses =
+            new Dictionary<int, List<(Transform, Vector3, Quaternion, Vector3)>>();
+
         readonly Dictionary<string, float> lengths = new Dictionary<string, float>();
         Animator animator;
         Room3D room;
@@ -153,6 +170,7 @@ namespace Travee.TicTacToe.Characters
             room = stage;
             board = boardView;
             patientHead = room.Camera.transform;
+            restPoses[0] = CaptureRestPose(transform);
 
             FitToBoard();
             home = room.OpponentHome(AffectedSide.Left);
@@ -165,13 +183,25 @@ namespace Travee.TicTacToe.Characters
         /// </summary>
         void FitToBoard()
         {
-            float targetHeight = height;
             transform.SetPositionAndRotation(new Vector3(transform.position.x, 0f, transform.position.z), Quaternion.identity);
+
+            // Personajele nivelurilor 2–4 au exact inaltimea finala a celui de baza (dupa ce acela a fost potrivit
+            // la tabla), ca toate sa arate la fel de mari si animatiile sa se vada la fel de bine.
+            if (currentLook != 0 && baseHeight > 0f)
+            {
+                NormalizeHeight(baseHeight);
+                MeasureArm(baseHeight);
+                RequestStepIfNeeded();
+                return;
+            }
+
+            float targetHeight = height;
             if (targetHeight > 0f) NormalizeHeight(targetHeight);
             else targetHeight = MeasuredHeight();
             MeasureArm(targetHeight);
             if (growToReachBoard) GrowToReach(targetHeight);
             RequestStepIfNeeded();
+            if (currentLook == 0) baseHeight = MeasuredHeight();
         }
 
         /// <summary>
@@ -305,6 +335,103 @@ namespace Travee.TicTacToe.Characters
         Transform Bone(HumanBodyBones bone) => animator.isHuman ? animator.GetBoneTransform(bone) : null;
 
         // ------------------------------------------------------------------ IOpponentPresenter
+
+        /// <summary>
+        /// Personajul nivelului: 1 = modelul de baza, 2–4 = <see cref="levelModels"/>. Modelul se schimba pe loc
+        /// (oasele si mesh-urile lui trec sub acest obiect, iar Animator-ul primeste avatarul lui); animatiile
+        /// raman aceleasi, prin retargeting Humanoid. Apoi personajul e masurat si potrivit din nou la tabla.
+        /// </summary>
+        public void SetLevel(DifficultyLevel level)
+        {
+            if (animator == null) return;
+            int look = Mathf.Clamp((int)level - 1, 0, levelModels.Length);
+            if (look > 0 && levelModels[look - 1] == null)
+            {
+                Debug.Log($"[TRAVEE] Nivelul {(int)level} nu are personaj propriu (Personaj > Level Models); rămâne modelul de bază.");
+                look = 0;
+            }
+            if (look == currentLook) return;
+
+            if (!lookAvatars.ContainsKey(0)) lookAvatars[0] = animator.avatar;
+            if (!storedLooks.ContainsKey(look) && !LoadLook(look)) return;
+
+            Run(null);
+            board.SetAITarget(-1);
+            board.SetSeeThrough(false);
+            atBoard = false;
+            touching = leaving = false;
+            handWeight = lookWeight = 0f;
+
+            // Infatisarea curenta merge in garderoba, cea noua vine sub personaj (pastrand pozitiile locale).
+            var stored = new GameObject($"Nivel{currentLook + 1}").transform;
+            stored.SetParent(Wardrobe, false);
+            MoveChildren(transform, stored);
+            storedLooks[currentLook] = stored;
+
+            var incoming = storedLooks[look];
+            MoveChildren(incoming, transform);
+            if (restPoses.TryGetValue(look, out var rest))
+                foreach (var (bone, position, rotation, _) in rest)
+                    if (bone != null) bone.SetLocalPositionAndRotation(position, rotation);
+            storedLooks.Remove(look);
+            Destroy(incoming.gameObject);
+
+            animator.avatar = lookAvatars[look];
+            animator.Rebind();
+            currentLook = look;
+
+            AdaptToBoard();
+            Debug.Log($"[TRAVEE] Personajul nivelului {(int)level}: {(look == 0 ? "modelul de bază" : levelModels[look - 1].name)}.");
+        }
+
+        /// <summary>Copiaza modelul nivelului in garderoba si ii retine avatarul.</summary>
+        bool LoadLook(int look)
+        {
+            var source = levelModels[look - 1];
+            var sourceAnimator = source.GetComponentInChildren<Animator>(true);
+            if (sourceAnimator == null || sourceAnimator.avatar == null || !sourceAnimator.avatar.isHuman)
+            {
+                Debug.LogWarning($"[TRAVEE] Modelul „{source.name}” nu are rig Humanoid (Animator cu avatar); " +
+                                 "la nivelul acesta rămâne personajul de bază.");
+                levelModels[look - 1] = null;
+                return false;
+            }
+
+            var copy = Instantiate(source, Wardrobe, false);
+            copy.name = $"Nivel{look + 1}";
+            foreach (var extra in copy.GetComponents<Animator>()) Destroy(extra);   // Animator-ul e al personajului
+            lookAvatars[look] = sourceAnimator.avatar;
+            storedLooks[look] = copy.transform;
+            restPoses[look] = CaptureRestPose(copy.transform);
+            return true;
+        }
+
+        Transform Wardrobe
+        {
+            get
+            {
+                if (wardrobe != null) return wardrobe;
+                wardrobe = new GameObject("Personaj (garderoba)").transform;
+                wardrobe.SetParent(transform.parent, false);
+                wardrobe.gameObject.SetActive(false);
+                return wardrobe;
+            }
+        }
+
+        static List<(Transform, Vector3, Quaternion, Vector3)> CaptureRestPose(Transform root)
+        {
+            var pose = new List<(Transform, Vector3, Quaternion, Vector3)>();
+            foreach (var bone in root.GetComponentsInChildren<Transform>(true))
+                if (bone != root) pose.Add((bone, bone.localPosition, bone.localRotation, bone.localScale));
+            return pose;
+        }
+
+        static void MoveChildren(Transform from, Transform to)
+        {
+            var children = new List<Transform>();
+            foreach (Transform child in from) children.Add(child);
+            foreach (var child in children) child.SetParent(to, false);
+        }
 
         /// <summary>Intrarea in scena: vine mergand din lateral pana la locul lui si face cu mana.</summary>
         public void Enter() => Run(EnterRoutine());

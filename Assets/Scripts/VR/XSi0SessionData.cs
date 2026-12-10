@@ -14,7 +14,10 @@ namespace Travee.TicTacToe.VR
     [Serializable]
     public class InputData
     {
-        /// <summary>Mana cu care se face exercitiul (parametru standard TRAVEE) = mana afectata din joc.</summary>
+        /// <summary>
+        /// Mana cu care se face exercitiul (parametru standard TRAVEE) = mana afectata din joc. Pe langa stanga si
+        /// dreapta, optiunea 2 = oricare mana (BODY_SIDE_BOTH).
+        /// </summary>
         public BodySide BodySide;
 
         /// <summary>Doar acasa: cate meciuri formeaza o iteratie a exercitiului.</summary>
@@ -23,25 +26,39 @@ namespace Travee.TicTacToe.VR
         /// <summary>Lista: 0..3 = nivelurile 1..4 ale AI-ului.</summary>
         public int Nivel;
 
-        /// <summary>Lista: 0 = padure, 1 = munte noaptea, 2 = plaja.</summary>
+        /// <summary>Lista: 0 = aleatoriu, 1 = padure, 2 = munte noaptea, 3 = plaja.</summary>
         public int Peisaj;
 
         /// <summary>Inaltimea centrului tablei fata de podea, in centimetri.</summary>
         public int InaltimeTabla = 120;
 
         /// <summary>Distanta tablei fata de pacient, in centimetri.</summary>
-        public int DistantaTabla = 60;
-
-        /// <summary>Lista: 0 = personajul sta pe partea mainii afectate, 1 = pe partea sanatoasa.</summary>
-        public int PartePersonaj;
+        public int DistantaTabla = 45;
 
         public DifficultyLevel Level => (DifficultyLevel)Math.Max(1, Math.Min(4, Nivel + 1));
 
-        public AffectedSide AffectedSide => BodySide == BodySide.BODY_SIDE_RIGHT ? AffectedSide.Right : AffectedSide.Left;
+        /// <summary>Se poate juca cu oricare mana.</summary>
+        public bool BothHands => BodySide == BodySide.BODY_SIDE_ANY || (int)BodySide == 2;
 
-        public WorldTheme Theme => (WorldTheme)Math.Max(0, Math.Min(Enum.GetValues(typeof(WorldTheme)).Length - 1, Peisaj));
+        /// <summary>
+        /// Mana afectata din joc. Cu „oricare mana” nu exista una anume: personajul sta in dreapta, iar mutarile
+        /// „pe partea afectata” din rezultat se numara pe coloana din dreapta.
+        /// </summary>
+        public AffectedSide AffectedSide => BodySide == BodySide.BODY_SIDE_LEFT ? AffectedSide.Left : AffectedSide.Right;
 
-        public OpponentPlacement Placement => PartePersonaj == 1 ? OpponentPlacement.HealthySide : OpponentPlacement.AffectedSide;
+        public const int RandomTheme = 0;
+
+        static readonly int ThemeCount = Enum.GetValues(typeof(WorldTheme)).Length;
+
+        /// <summary>Peisajul ales; pentru „aleatoriu” intoarce <paramref name="current"/>, ca sa nu se schimbe singur.</summary>
+        public WorldTheme Theme(WorldTheme current) =>
+            Peisaj == RandomTheme ? current : (WorldTheme)Math.Max(0, Math.Min(ThemeCount - 1, Peisaj - 1));
+
+        /// <summary>Un peisaj la intamplare.</summary>
+        public static WorldTheme RandomWorldTheme() => (WorldTheme)UnityEngine.Random.Range(0, ThemeCount);
+
+        /// <summary>Personajul sta mereu pe partea mainii afectate.</summary>
+        public OpponentPlacement Placement => OpponentPlacement.AffectedSide;
     }
 
     /// <summary>

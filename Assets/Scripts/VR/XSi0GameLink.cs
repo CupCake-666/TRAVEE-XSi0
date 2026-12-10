@@ -4,12 +4,14 @@ using UnityEngine;
 namespace Travee.TicTacToe.VR
 {
     /// <summary>
-    /// Legatura dintre parametrii platformei TRAVEE si joc: aplica nivelul, mana, peisajul, pozitia tablei si
-    /// partea personajului. Folosit si de controllerul clinic, si de cel de acasa.
+    /// Legatura dintre parametrii platformei TRAVEE si joc: aplica nivelul, mana, peisajul (si cel aleatoriu),
+    /// pozitia tablei si partea personajului (mereu partea mainii afectate). Folosit si de controllerul clinic, si de cel de acasa.
     /// </summary>
     public static class XSi0GameLink
     {
         /// <summary>Jocul din scena (componenta TicTacToeBootstrap pune totul la pornire).</summary>
+        static int lastPeisaj = -1;
+
         public static TicTacToeBootstrap Game => Object.FindAnyObjectByType<TicTacToeBootstrap>();
 
         /// <summary>
@@ -30,10 +32,20 @@ namespace Travee.TicTacToe.VR
             controller.SetAffectedSide(input.AffectedSide);
             // Doar mana aleasa de terapeut poate atinge casutele.
             var touch = Object.FindAnyObjectByType<HandTouchInput>();
-            if (touch != null) touch.Hand = input.AffectedSide;
+            if (touch != null)
+            {
+                touch.Hand = input.AffectedSide;
+                touch.BothHands = input.BothHands;   // „Oricare”: atinge cu oricare mana
+            }
 
-            if (game.Room != null && game.Room.Theme != input.Theme)
-                game.Room.SetTheme(input.Theme);
+            if (game.Room != null)
+            {
+                // „Aleatoriu”: un peisaj la intamplare la pornire si cand terapeutul il alege din nou; altfel ramane.
+                bool pickRandom = input.Peisaj == InputData.RandomTheme && (atStart || lastPeisaj != InputData.RandomTheme);
+                var theme = pickRandom ? InputData.RandomWorldTheme() : input.Theme(game.Room.Theme);
+                if (game.Room.Theme != theme) game.Room.SetTheme(theme);
+            }
+            lastPeisaj = input.Peisaj;
 
             if (game.Opponent != null)
                 game.Opponent.SetPlacement(input.Placement, input.AffectedSide);

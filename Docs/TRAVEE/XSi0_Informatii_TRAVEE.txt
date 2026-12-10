@@ -9,7 +9,7 @@ Exercițiul prin joc „X și 0”
 1. Numele aplicației de tip exercițiu prin joc
 ----------------------------------------------
 X și 0
-(în engleză: Tic-Tac-Toe)
+(în engleză: Tic Tac Toe)
 
 
 2. Numele pachetului aplicației .apk
@@ -31,13 +31,13 @@ Pe scurt:
 
   Parametru        Tip    Valori                                        Implicit  În timpul jocului
   ---------------  -----  --------------------------------------------  --------  -----------------
-  BodySide         list   0 = stânga, 1 = dreapta (mâna cu care joacă)  0         nu
+  BodySide         list   0 stânga, 1 dreapta, 2 oricare (st. + dr.)   0         nu
   IterationCount   int    1–20 jocuri (doar acasă)                      3         –
   Nivel            list   0–3 = nivelurile 1–4 ale adversarului (AI)    0         da (de la meciul următor)
-  Peisaj           list   0 pădure, 1 munte noaptea, 2 plajă            0         da
-  PartePersonaj    list   0 partea mâinii afectate, 1 partea sănătoasă  0         da
+  Peisaj           list   0 aleatoriu, 1 pădure, 2 munte noaptea,       0         da
+                          3 plajă
   InaltimeTabla    int    60–160 cm (înălțimea centrului tablei)        120       nu
-  DistantaTabla    int    30–120 cm (distanța tablei față de pacient)   60        nu
+  DistantaTabla    int    30–120 cm (distanța tablei față de pacient)   45        nu
 
   Categorii: „Game” (Joc) și „Board” (Tabla).
   Butoane: „Start Game” (startgame, tip start) și „Stop Game” (stopgame, tip stop).
@@ -49,8 +49,11 @@ Informații suplimentare (pentru echipa TRAVEE)
 
 Cum funcționează
   - Pacientul joacă X și 0 cu un personaj animat (AI), pe o tablă 3D din fața lui. Alege o căsuță
-    atingând-o cu mâna aleasă (BodySide): orice parte a mâinii (degete, palmă, pumn), ca să poată juca
-    și pacienții care nu își mișcă degetele. Mâinile sunt urmărite de cască, fără controlere.
+    atingând-o cu mâna aleasă (BodySide; „oricare” = cu ambele mâini): orice parte a mâinii (degete,
+    palmă, pumn), ca să poată juca și pacienții care nu își mișcă degetele. Mâinile sunt urmărite de
+    cască, fără controlere.
+  - Personajul stă mereu pe partea mâinii afectate (la „oricare”: în dreapta). Deasupra tablei scrie
+    al cui e rândul („Rândul tău” / „Rândul adversarului”).
   - Clinic: între „Start Game” și „Stop Game” se joacă meciuri unul după altul.
   - Acasă: o iterație = IterationCount meciuri; la final apare panoul de final al pachetului
     (continuă / ieși). Se apelează OnIterationCompleted() la fiecare iterație.
@@ -75,7 +78,7 @@ Notițe trimise terapeutului („Activity Notes”)
 Date tehnice
   - Unity 6000.3, com.travee.activity 0.0.2, Meta XR SDK 205, OpenXR.
   - Versiunea curentă: 0.1.3b (Bundle Version Code 4).
-  - Scena principală: XSi0_VR (singura din build); obiectul SessionContainer.
+  - Scena principală: „Tic Tac Toe” (singura din build; numele afișat în română: „X și 0”); obiectul SessionContainer.
 
 
 Întrebări pentru echipa TRAVEE
@@ -138,6 +141,19 @@ ANEXĂ – XSi0Parameters.json (documentul complet)
                         }
                     ],
                     "value": "1"
+                },
+                {
+                    "text": [
+                        {
+                            "language": "en",
+                            "value": "Any (left + right)"
+                        },
+                        {
+                            "language": "ro",
+                            "value": "Oricare (stânga + dreapta)"
+                        }
+                    ],
+                    "value": "2"
                 }
             ],
             "defaultValue": "0",
@@ -270,6 +286,19 @@ ANEXĂ – XSi0Parameters.json (documentul complet)
                     "text": [
                         {
                             "language": "en",
+                            "value": "Random"
+                        },
+                        {
+                            "language": "ro",
+                            "value": "Aleatoriu"
+                        }
+                    ],
+                    "value": "0"
+                },
+                {
+                    "text": [
+                        {
+                            "language": "en",
                             "value": "Forest"
                         },
                         {
@@ -277,7 +306,7 @@ ANEXĂ – XSi0Parameters.json (documentul complet)
                             "value": "Pădure"
                         }
                     ],
-                    "value": "0"
+                    "value": "1"
                 },
                 {
                     "text": [
@@ -290,7 +319,7 @@ ANEXĂ – XSi0Parameters.json (documentul complet)
                             "value": "Munte, noaptea"
                         }
                     ],
-                    "value": "1"
+                    "value": "2"
                 },
                 {
                     "text": [
@@ -303,52 +332,7 @@ ANEXĂ – XSi0Parameters.json (documentul complet)
                             "value": "Plajă"
                         }
                     ],
-                    "value": "2"
-                }
-            ],
-            "defaultValue": "0",
-            "runtimeUpdate": true,
-            "categoryName": "Game"
-        },
-        {
-            "name": "PartePersonaj",
-            "text": [
-                {
-                    "language": "en",
-                    "value": "Character stands on"
-                },
-                {
-                    "language": "ro",
-                    "value": "Personajul stă pe partea"
-                }
-            ],
-            "type": "list",
-            "value": [
-                {
-                    "text": [
-                        {
-                            "language": "en",
-                            "value": "Affected side"
-                        },
-                        {
-                            "language": "ro",
-                            "value": "Mâinii afectate"
-                        }
-                    ],
-                    "value": "0"
-                },
-                {
-                    "text": [
-                        {
-                            "language": "en",
-                            "value": "Healthy side"
-                        },
-                        {
-                            "language": "ro",
-                            "value": "Mâinii sănătoase"
-                        }
-                    ],
-                    "value": "1"
+                    "value": "3"
                 }
             ],
             "defaultValue": "0",
@@ -407,7 +391,7 @@ ANEXĂ – XSi0Parameters.json (documentul complet)
                 }
             ],
             "type": "int",
-            "defaultValue": "60",
+            "defaultValue": "45",
             "minValue": "30",
             "maxValue": "120",
             "runtimeUpdate": false,

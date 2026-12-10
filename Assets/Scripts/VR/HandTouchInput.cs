@@ -24,6 +24,9 @@ namespace Travee.TicTacToe.VR
         [SerializeField, Tooltip("Mâna cu care se joacă (o setează platforma din parametrul „Mână”).")]
         AffectedSide hand = AffectedSide.Left;
 
+        [SerializeField, Tooltip("Se joacă cu oricare mână (parametrul „Mână” = Oricare). Atunci „Hand” e ignorat.")]
+        bool bothHands;
+
         [SerializeField, Range(0.005f, 0.06f), Tooltip("Cât de aproape de fața căsuței (metri) trebuie să ajungă mâna " +
             "ca să conteze atingerea. Articulațiile sunt în interiorul mâinii, deci nu 0: ~2–3 cm.")]
         float touchDistance = 0.025f;
@@ -59,6 +62,13 @@ namespace Travee.TicTacToe.VR
             set => hand = value;
         }
 
+        /// <summary>Oricare mana poate atinge casutele (parametrul „Mână” = Oricare).</summary>
+        public bool BothHands
+        {
+            get => bothHands;
+            set => bothHands = value;
+        }
+
         bool inputEnabled;
         Board3DView board;
         OVRSkeleton[] skeletons = Array.Empty<OVRSkeleton>();
@@ -84,11 +94,20 @@ namespace Travee.TicTacToe.VR
         void Update()
         {
             points.Clear();
-            var skeleton = FindSkeleton(hand);
+            if (bothHands)
+            {
+                AddPoints(FindSkeleton(AffectedSide.Left));
+                AddPoints(FindSkeleton(AffectedSide.Right));
+            }
+            else AddPoints(FindSkeleton(hand));
+            Process(points, Time.deltaTime);
+        }
+
+        void AddPoints(OVRSkeleton skeleton)
+        {
             if (skeleton != null && skeleton.IsInitialized && skeleton.IsDataValid && skeleton.Bones != null)
                 foreach (var bone in skeleton.Bones)
                     if (bone != null && bone.Transform != null) points.Add(bone.Transform.position);
-            Process(points, Time.deltaTime);
         }
 
         /// <summary>

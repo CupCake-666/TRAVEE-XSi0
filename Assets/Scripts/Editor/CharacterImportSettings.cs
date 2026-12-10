@@ -10,6 +10,8 @@ namespace Travee.TicTacToe.Editor
     /// <summary>
     /// Configureaza automat orice FBX pus in Assets/Art/Character/ (personaj + animatii Mixamo):
     /// rig Humanoid, avatar copiat de pe model, clipuri redenumite dupa fisier, loop pentru animatiile continue.
+    /// Personajele pe niveluri (Assets/Art/Character/Niveluri/NivelN.fbx) sunt modele intregi: avatar propriu,
+    /// materiale si texturi extrase in Niveluri/Textures; animatiile le primesc prin retargeting (Humanoid).
     /// </summary>
     public sealed class CharacterImportSettings : AssetPostprocessor
     {
@@ -17,6 +19,15 @@ namespace Travee.TicTacToe.Editor
         public const string AnimationsFolder = CharacterFolder + "Animations/";
         public const string ModelPath = CharacterFolder + "Ch19_nonPBR.fbx";
         public const string TexturesFolder = CharacterFolder + "Textures";
+        public const string LevelsFolder = CharacterFolder + "Niveluri";
+
+        /// <summary>Personajele pentru nivelurile 2–4 (nivelul 1 e modelul de baza).</summary>
+        public static bool IsLevelModel(string path) =>
+            path.StartsWith(LevelsFolder + "/", StringComparison.Ordinal) &&
+            path.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>Model intreg (cu avatar si materiale proprii), nu fisier de animatie.</summary>
+        static bool IsFullModel(string path) => path == ModelPath || IsLevelModel(path);
 
         // Take-ul cu animatia aleasa pe Mixamo. Fisierele descarcate „With Skin” mai contin un take ascuns,
         // „Take 001” (260 de cadre, o poza ciudata cu bratul intins), care nu trebuie importat.
@@ -36,6 +47,24 @@ namespace Travee.TicTacToe.Editor
         {
             if (!IsCharacterFbx) return;
             var importer = (ModelImporter)assetImporter;
+
+            // Personajele pe niveluri: le aducem mereu la setarile corecte (nu doar la primul import), ca sa nu
+            // depindem de cum a fost pus fisierul .meta (ex. copiat sau generat de alta versiune).
+            if (IsLevelModel(assetPath))
+            {
+                if (importer.animationType != ModelImporterAnimationType.Human)
+                    importer.animationType = ModelImporterAnimationType.Human;
+                if (importer.avatarSetup != ModelImporterAvatarSetup.CreateFromThisModel)
+                    importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+                if (importer.materialImportMode != ModelImporterMaterialImportMode.ImportViaMaterialDescription)
+                    importer.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
+                if (importer.importAnimation) importer.importAnimation = false;   // doar personajul (T-pose)
+                // Materialele raman in model (ca la personajul de baza), nu in fisiere separate in Materials/.
+                if (importer.materialLocation != ModelImporterMaterialLocation.InPrefab)
+                    importer.materialLocation = ModelImporterMaterialLocation.InPrefab;
+                return;
+            }
+
             bool isModel = assetPath == ModelPath;
 
             // Configuram doar la primul import sau cat timp animatia nu are inca avatarul modelului.
@@ -61,14 +90,15 @@ namespace Travee.TicTacToe.Editor
         /// <summary>Texturile extrase din FBX: cele "_Normal" trebuie marcate ca normal map.</summary>
         void OnPreprocessTexture()
         {
-            if (!assetPath.StartsWith(TexturesFolder + "/", StringComparison.Ordinal)) return;
+            if (!assetPath.StartsWith(CharacterFolder, StringComparison.Ordinal) ||
+                assetPath.IndexOf("/Textures/", StringComparison.Ordinal) < 0) return;
             if (assetPath.IndexOf("_Normal", StringComparison.OrdinalIgnoreCase) >= 0)
                 ((TextureImporter)assetImporter).textureType = TextureImporterType.NormalMap;
         }
 
         void OnPreprocessAnimation()
         {
-            if (!IsCharacterFbx) return;
+            if (!IsCharacterFbx || IsLevelModel(assetPath)) return;
             var importer = (ModelImporter)assetImporter;
             if (!importer.importSettingsMissing && importer.clipAnimations.Length > 0 && !HasExtraTakes(importer)) return;
 
@@ -98,6 +128,12 @@ namespace Travee.TicTacToe.Editor
         /// </summary>
         static void OnPostprocessAllAssets(string[] imported, string[] deleted, string[] moved, string[] movedFrom)
         {
+            foreach (string path in imported.Where(IsLevelModel))
+            {
+                string levelModel = path;
+                EditorApplication.delayCall += () => EnsureModelTextures(levelModel, LevelsFolder + "/Textures");
+            }
+
             if (!imported.Contains(ModelPath)) return;
             EditorApplication.delayCall += () => EnsureModelTextures();
             if (LoadModelAvatar() == null) return;
@@ -105,7 +141,7 @@ namespace Travee.TicTacToe.Editor
             foreach (string guid in AssetDatabase.FindAssets("t:Model", new[] { CharacterFolder.TrimEnd('/') }))
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
-                if (path == ModelPath) continue;
+                if (IsFullModel(path)) continue;
                 if (AssetImporter.GetAtPath(path) is ModelImporter importer &&
                     importer.avatarSetup != ModelImporterAvatarSetup.CopyFromOther)
                 {
@@ -121,21 +157,35 @@ namespace Travee.TicTacToe.Editor
         /// Texturile modelului Mixamo sunt incorporate in FBX. Le extragem in Textures/ si reimportam modelul,
         /// ca materialele (generate automat pentru URP) sa le gaseasca. Altfel personajul apare alb.
         /// </summary>
-        public static bool EnsureModelTextures()
-        {
-            if (!(AssetImporter.GetAtPath(ModelPath) is ModelImporter importer)) return false;
-            if (AssetDatabase.IsValidFolder(TexturesFolder) &&
-                AssetDatabase.FindAssets("t:Texture2D", new[] { TexturesFolder }).Length > 0) return true;
+        public static bool EnsureModelTextures() => EnsureModelTextures(ModelPath, TexturesFolder);
 
-            if (!AssetDatabase.IsValidFolder(TexturesFolder))
-                AssetDatabase.CreateFolder(CharacterFolder.TrimEnd('/'), "Textures");
-            if (!importer.ExtractTextures(TexturesFolder)) return false;
+        /// <summary>La fel, pentru un model oarecare: texturile lui ajung in <paramref name="texturesFolder"/>.</summary>
+        public static bool EnsureModelTextures(string modelPath, string texturesFolder)
+        {
+            if (!(AssetImporter.GetAtPath(modelPath) is ModelImporter importer)) return false;
+            // Unity cauta texturile modelului in folderul „Textures” de langa el (cautare „Local”), nu in subfoldere.
+            // Odata extrase si cautarea pusa pe Local, modelul e gata.
+            if (importer.materialSearch == ModelImporterMaterialSearch.Local && AssetDatabase.IsValidFolder(texturesFolder) &&
+                (modelPath != ModelPath || AssetDatabase.FindAssets("t:Texture2D", new[] { texturesFolder }).Length > 0))
+                return true;
+
+            CreateFolders(texturesFolder);
+            if (!importer.ExtractTextures(texturesFolder)) return false;
 
             AssetDatabase.Refresh();
             importer.materialSearch = ModelImporterMaterialSearch.Local;
             importer.SaveAndReimport();
-            Debug.Log($"[TRAVEE] Texturile personajului au fost extrase în {TexturesFolder}.");
+            Debug.Log($"[TRAVEE] Texturile din {modelPath} au fost extrase în {texturesFolder}.");
             return true;
+        }
+
+        /// <summary>Creeaza folderul (si parintii lui) daca lipseste.</summary>
+        static void CreateFolders(string folder)
+        {
+            if (AssetDatabase.IsValidFolder(folder)) return;
+            string parent = Path.GetDirectoryName(folder).Replace('\\', '/');
+            CreateFolders(parent);
+            AssetDatabase.CreateFolder(parent, Path.GetFileName(folder));
         }
 
         /// <summary>Importerul are clipuri din alte take-uri decat cel Mixamo (ex. „Take 001”)?</summary>

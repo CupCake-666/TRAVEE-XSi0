@@ -61,6 +61,7 @@ namespace Travee.TicTacToe.VR
             if (canvas.worldCamera == null) canvas.worldCamera = head;
 
             gameScreen = Find<GameScreen>();
+            if (gameScreen != null) gameScreen.GetComponent<GameScreen>().UseTurnBanner();
             resultScreen = Find<ResultScreen>();
             coinScreen = Find<CoinFlipScreen>();
             DrawOnTop(coinScreen);
@@ -101,10 +102,9 @@ namespace Travee.TicTacToe.VR
 
             if (gameScreen != null)
             {
-                // Langa coltul de sus al tablei, cu marginea de sus la nivelul marginii de sus a tablei.
+                // Al cui e randul: centrat deasupra tablei, chiar peste marginea ei de sus.
                 var size = SizeInMeters(gameScreen);
-                Place(gameScreen, eye, center + right * sign * (boardHalf + gap + size.x / 2f)
-                                       + Vector3.up * (boardHalf - size.y / 2f) + forward * behindBoard);
+                Place(gameScreen, eye, board.TopEdgeCenter + Vector3.up * (gap + size.y / 2f));
             }
 
             if (resultScreen != null)

@@ -20,10 +20,10 @@ namespace Travee.TicTacToe.VR
         float waitSeconds = 5f;
 
         [SerializeField, TextArea(2, 6), Tooltip("Parametrii cu care pornește jocul în modul de probă, ca de la platformă " +
-            "(numele din XSi0Parameters.json). BodySide: 0 = stânga, 1 = dreapta. Nivel: 0–3. Peisaj: 0 pădure, " +
-            "1 munte, 2 plajă. PartePersonaj: 0 partea afectată, 1 partea sănătoasă. Tabla: în cm.")]
-        string inputJson = "{\"BodySide\":\"0\",\"Nivel\":\"0\",\"Peisaj\":\"0\",\"PartePersonaj\":\"0\"," +
-                           "\"InaltimeTabla\":\"120\",\"DistantaTabla\":\"60\"}";
+            "(numele din XSi0Parameters.json). BodySide: 0 = stânga, 1 = dreapta, 2 = oricare. Nivel: 0–3. " +
+            "Peisaj: 0 aleatoriu, 1 pădure, 2 munte, 3 plajă. Tabla: în cm.")]
+        string inputJson = "{\"BodySide\":\"0\",\"Nivel\":\"0\",\"Peisaj\":\"0\"," +
+                           "\"InaltimeTabla\":\"120\",\"DistantaTabla\":\"45\"}";
 
         IEnumerator Start()
         {

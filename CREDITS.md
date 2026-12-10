@@ -45,7 +45,7 @@ The Kenney and Quaternius packs also ship a license file stating CC0.
 
 ## Not included in this repository
 
-The character model and its animations come from [Mixamo](https://www.mixamo.com) (Adobe). Adobe's terms do
+The character models (one per AI level) and their animations come from [Mixamo](https://www.mixamo.com) (Adobe). Adobe's terms do
 not allow redistributing them as raw files, so they are downloaded separately; see the README.
 
 ## Generated in code

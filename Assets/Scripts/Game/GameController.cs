@@ -160,6 +160,7 @@ namespace Travee.TicTacToe
             game.gameObject.SetActive(true);
             game.Setup(level);
             board.ResetBoard();
+            opponent.SetLevel(level);
             opponent.OnMenu();
 
             bool patientStarts = CoinFlip.PatientStarts(level, settings, rng);
@@ -181,7 +182,7 @@ namespace Travee.TicTacToe
             {
                 if (match.IsPatientTurn)
                 {
-                    game.SetStatus("Rândul tău – alege o căsuță");
+                    game.SetTurn(true);
                     selectedCell = -1;
                     opponent.OnPatientTurn();
                     float turnStart = Time.realtimeSinceStartup;
@@ -194,7 +195,7 @@ namespace Travee.TicTacToe
                 }
                 else
                 {
-                    game.SetStatus("AI-ul se gândește…");
+                    game.SetTurn(false);
                     int cell = ai.ChooseMove(match.Board.Clone(), match.AIMark);
                     yield return opponent.Think(aiMoveDelay);
                     yield return opponent.PlacePiece(cell, () => Apply(cell, null));

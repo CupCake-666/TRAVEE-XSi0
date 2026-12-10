@@ -39,6 +39,19 @@
                         }
                     ],
                     "value": "1"
+                },
+                {
+                    "text": [
+                        {
+                            "language": "en",
+                            "value": "Any (left + right)"
+                        },
+                        {
+                            "language": "ro",
+                            "value": "Oricare (stânga + dreapta)"
+                        }
+                    ],
+                    "value": "2"
                 }
             ],
             "defaultValue": "0",
@@ -171,6 +184,19 @@
                     "text": [
                         {
                             "language": "en",
+                            "value": "Random"
+                        },
+                        {
+                            "language": "ro",
+                            "value": "Aleatoriu"
+                        }
+                    ],
+                    "value": "0"
+                },
+                {
+                    "text": [
+                        {
+                            "language": "en",
                             "value": "Forest"
                         },
                         {
@@ -178,7 +204,7 @@
                             "value": "Pădure"
                         }
                     ],
-                    "value": "0"
+                    "value": "1"
                 },
                 {
                     "text": [
@@ -191,7 +217,7 @@
                             "value": "Munte, noaptea"
                         }
                     ],
-                    "value": "1"
+                    "value": "2"
                 },
                 {
                     "text": [
@@ -204,52 +230,7 @@
                             "value": "Plajă"
                         }
                     ],
-                    "value": "2"
-                }
-            ],
-            "defaultValue": "0",
-            "runtimeUpdate": true,
-            "categoryName": "Game"
-        },
-        {
-            "name": "PartePersonaj",
-            "text": [
-                {
-                    "language": "en",
-                    "value": "Character stands on"
-                },
-                {
-                    "language": "ro",
-                    "value": "Personajul stă pe partea"
-                }
-            ],
-            "type": "list",
-            "value": [
-                {
-                    "text": [
-                        {
-                            "language": "en",
-                            "value": "Affected side"
-                        },
-                        {
-                            "language": "ro",
-                            "value": "Mâinii afectate"
-                        }
-                    ],
-                    "value": "0"
-                },
-                {
-                    "text": [
-                        {
-                            "language": "en",
-                            "value": "Healthy side"
-                        },
-                        {
-                            "language": "ro",
-                            "value": "Mâinii sănătoase"
-                        }
-                    ],
-                    "value": "1"
+                    "value": "3"
                 }
             ],
             "defaultValue": "0",
@@ -308,7 +289,7 @@
                 }
             ],
             "type": "int",
-            "defaultValue": "60",
+            "defaultValue": "45",
             "minValue": "30",
             "maxValue": "120",
             "runtimeUpdate": false,

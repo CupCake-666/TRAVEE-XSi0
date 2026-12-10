@@ -95,6 +95,10 @@ How to rearrange or extend the environments by hand in the editor is described i
    - `Happy Walk`, `Waving`, `Thinking`, `Look Around`, `Button Pushing`, `Pointing`, `Reaching Out`,
      `Clapping`, `Victory Idle` and `Shrugging` (without skin, *In Place* where available) in
      `Assets/Art/Character/Animations/`.
+   - optionally, one character per AI level (levels 2–4; level 1 uses the character above), with skin, in
+     T-pose and without animation, saved as `Assets/Art/Character/Niveluri/Nivel2.fbx`, `Nivel3.fbx` and
+     `Nivel4.fbx` (the ones used here are Mixamo's "Ch46" for level 2 and "Fitness Grandma" for level 3). They reuse the
+     same animations through Humanoid retargeting; a missing file just keeps the level 1 character.
 
    The editor scripts configure everything automatically on import (Humanoid rig, avatar, looping clips,
    textures).

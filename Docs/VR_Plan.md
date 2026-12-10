@@ -56,13 +56,14 @@ pachetul TRAVEE.
 
 | Parametru | Tip | Implicit | Se poate schimba în timpul jocului |
 |---|---|---|---|
-| `BodySide` (Mână) | listă: stânga / dreapta | stânga | nu (doar între sesiuni) |
+| `BodySide` (Mână) | listă: stânga / dreapta / oricare (ambele mâini) | stânga | nu (doar între sesiuni) |
 | `IterationCount` (doar acasă) | 1–20 jocuri | 3 | – |
 | `Nivel` | listă: 1–4 | 1 | da (de la meciul următor) |
-| `Peisaj` | listă: pădure / munte / plajă | pădure | da |
-| `PartePersonaj` | listă: partea afectată / sănătoasă | afectată | da |
+| `Peisaj` | listă: aleatoriu / pădure / munte / plajă | aleatoriu | da |
 | `InaltimeTabla` | 60–160 cm | 120 | nu |
-| `DistantaTabla` | 30–120 cm | 60 | nu |
+| `DistantaTabla` | 30–120 cm | 45 | nu |
+
+Personajul stă mereu pe partea mâinii afectate (la „oricare”: în dreapta). Fiecare nivel are personajul lui (nivelul 1: Ch19; nivelurile 2–4: `Assets/Art/Character/Niveluri/Nivel2–4.fbx`, legate în `OpponentCharacter` > „Level Models”); personajul se schimbă la începutul meciului, în timpul aruncării monedei, iar animațiile sunt aceleași (retargeting Humanoid). În VR, deasupra tablei apare doar al cui e rândul („Rândul tău” / „Rândul adversarului”).
 
 Distanța implicită e 60 cm (nu 90, ca pe desktop): în VR pacientul atinge tabla cu mâna, deci trebuie să fie
 la lungimea brațului. Valorile se reglează pentru fiecare pacient de către terapeut.
@@ -111,7 +112,7 @@ pornire). Dacă totuși se întâmplă, rulează înainte de a deschide Unity:
 
 ## Pasul 4 – ce s-a făcut
 
-Scena VR, `Assets/Scenes/XSi0_VR.unity`, se creează (sau se completează, dacă există) din meniul
+Scena VR, `Assets/Scenes/Tic Tac Toe.unity`, se creează (sau se completează, dacă există) din meniul
 **TRAVEE > Creează scena VR (Quest)**. Pornește de la o copie a scenei 3D de desktop, deci peisajul, tabla,
 personajul și interfața rămân cum le-ai aranjat, apoi adaugă:
 
@@ -119,7 +120,7 @@ personajul și interfața rămân cum le-ai aranjat, apoi adaugă:
 |---|---|
 | `OVRCameraRig` | capul și mâinile pacientului, urmărite de cască (originea = podeaua sub pacient, pacientul privește spre tablă) |
 | `ManaStanga` / `ManaDreapta` | mâinile urmărite (model + schelet), sub ancorele mâinilor; din ele se va lua vârful arătătorului la pasul 5 |
-| `EditorHeadHeight` (pe `OVRCameraRig`) | fără cască (Play în editor) ridică capul la 1,2 m; pe cască nu face nimic |
+| `EditorHeadHeight` (pe `OVRCameraRig`) | `OVRCameraRig` stă în scenă la (0; 1,2 m; 0) = ochii pacientului așezat; recentrarea TRAVEE (`PatientRecenterSystem`, la pornire, automat și la „Recenter Patient”) aduce ochii pacientului exact acolo. Componenta doar ridică rig-ul dacă a rămas la podea |
 | `SessionContainer` | componenta cerută de platformă, cu `ClinicalUseController` și `HomeUseController` legate |
 | `FinishExercisePanelsContainer` | panourile de final (clinică / acasă), copiate din exemplul pachetului |
 
@@ -248,7 +249,7 @@ Rezultatul (câte un element pentru fiecare meci terminat):
 
 ### Cum încerci tu (în Unity)
 
-1. Deschide `Assets/Scenes/XSi0_VR.unity`.
+1. Deschide `Assets/Scenes/Tic Tac Toe.unity`.
 2. **TRAVEE > Control Panel (Editor)**: alege contextul (Clinical Use / Home Use) și valorile parametrilor.
 3. Apasă Play. Jocul pornește cu parametrii aleși (vezi `[TRAVEE] OnInit` în consolă).
 4. În fereastra Control Panel: **Start Game**, apoi joacă cu mouse-ul (click pe căsuțe); schimbă nivelul sau
@@ -269,7 +270,7 @@ fișier text cu numele jocului, numele pachetului (`com.travee.exercises.xsi0`),
 Instalat direct pe o cască, fără TraveeMDM, jocul ar aștepta la nesfârșit parametrii și „Start Game”. De aceea,
 pe obiectul `SessionContainer` e componenta `StandaloneTestMode`: dacă în 5 secunde platforma nu a pornit
 exercițiul, jocul pornește singur cu parametrii de probă (mâna stângă, nivel 1, pădure, tabla la 120 cm
-înălțime și 60 cm distanță; se schimbă din Inspector) și meciurile se joacă unul după altul.
+înălțime și 45 cm distanță; se schimbă din Inspector) și meciurile se joacă unul după altul.
 Merge **doar în build-urile de dezvoltare** (Development Build). În build-ul pentru platformă nu face nimic, iar
 în editor jocul îl pornește Control Panel-ul.
 
@@ -293,7 +294,7 @@ Merge **doar în build-urile de dezvoltare** (Development Build). În build-ul p
 
 ### Ce merită urmărit pe cască
 
-- tabla: la 60 cm și la înălțimea ochilor e bine, sau trebuie altă poziție implicită?
+- tabla: la 45 cm și la înălțimea ochilor e bine, sau trebuie altă poziție implicită?
 - atingerea cu mâna: se alege căsuța ușor, cu palma / pumnul / degetul? se aleg căsuțe din greșeală?
   (pragurile se reglează pe `AtingereMana`: 2,5 cm atingere, 12 cm evidențiere, 0,2 s);
 - panourile cu texte (dreapta): se citesc? unghiul e confortabil?
@@ -322,7 +323,7 @@ Reparat la această probă:
 Cum o încerci tu:
 1. Rulează o dată, ca administrator, `E:\MetaXRSimulator\activate_simulator.ps1` (face simulatorul runtime-ul
    OpenXR al calculatorului; `deactivate_simulator.ps1` îl scoate).
-2. În Unity, deschide `XSi0_VR`, apasă Play (Control Panel-ul pornește sesiunea; apasă **Start Game**).
+2. În Unity, deschide `Tic Tac Toe`, apasă Play (Control Panel-ul pornește sesiunea; apasă **Start Game**).
 3. Se deschide fereastra simulatorului: din panoul lui de intrare alegi mâinile în loc de controlere
    (tastele `[` / `]` schimbă tipul de intrare), apoi le miști cu tastatura și mouse-ul (W/A/S/D/R/F, săgeți).
 4. Capul simulatorului e la 1,70 m (în picioare); pacientul stă pe scaun, deci tabla pare mai jos decât pe cască.
